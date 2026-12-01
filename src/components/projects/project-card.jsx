@@ -90,7 +90,7 @@ function ProjectCard({ project, isActive = false, isPriority = false }) {
 
         <TechStackBadges items={ project.tech_stack } />
 
-        <Stack direction="row" spacing={ 1 } sx={{ pt: 1, mt: 'auto !important' }}>
+        <Stack direction="row" spacing={ 1 } sx={{ pt: { xs: 2, sm: 2.5 }, mt: 'auto !important' }}>
           <Button
             component="a"
             href={ project.detail_url }
