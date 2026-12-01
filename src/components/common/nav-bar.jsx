@@ -20,8 +20,11 @@ const navItems = [
  */
 function NavBar() {
   const { pathname } = useLocation();
-  const isKnownPath = navItems.some((item) => item.path === pathname);
-  const currentTab = isKnownPath ? pathname : false;
+  // /projects/1 같은 하위 경로에서도 상위 탭(Projects)에 밑줄이 표시되도록 합니다.
+  const currentItem = navItems.find(
+    (item) => pathname === item.path || (item.path !== '/' && pathname.startsWith(`${item.path}/`)),
+  );
+  const currentTab = currentItem ? currentItem.path : false;
 
   return (
     <AppBar

@@ -1,9 +1,22 @@
-import { Box, Container } from '@mui/material';
+import { lazy, Suspense } from 'react';
+import { Box, CircularProgress, Container } from '@mui/material';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import NavBar from './components/common/nav-bar';
 import HomePage from './pages/home-page';
-import AboutPage from './pages/about-page';
-import ProjectsPage from './pages/projects-page';
+
+/**
+ * 첫 화면(Home)이 아닌 페이지는 필요할 때 내려받습니다. (코드 분할로 첫 로딩 속도 개선)
+ */
+const AboutPage = lazy(() => import('./pages/about-page'));
+const ProjectsPage = lazy(() => import('./pages/projects-page'));
+const ProjectDetailPage = lazy(() => import('./pages/project-detail-page'));
+
+/** 페이지 코드를 내려받는 동안 보여줄 로딩 표시 */
+const pageFallback = (
+  <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+    <CircularProgress aria-label="페이지 불러오는 중" sx={{ color: 'var(--cute-accent)' }} />
+  </Box>
+);
 
 /**
  * 앱 최상위 레이아웃
@@ -36,12 +49,15 @@ function App() {
         }}
       >
         <Container maxWidth="md" sx={{ py: 4 }}>
-          <Routes>
-            <Route path="/" element={ <HomePage /> } />
-            <Route path="/about" element={ <AboutPage /> } />
-            <Route path="/projects" element={ <ProjectsPage /> } />
-            <Route path="*" element={ <Navigate to="/" replace /> } />
-          </Routes>
+          <Suspense fallback={ pageFallback }>
+            <Routes>
+              <Route path="/" element={ <HomePage /> } />
+              <Route path="/about" element={ <AboutPage /> } />
+              <Route path="/projects" element={ <ProjectsPage /> } />
+              <Route path="/projects/:projectId" element={ <ProjectDetailPage /> } />
+              <Route path="*" element={ <Navigate to="/" replace /> } />
+            </Routes>
+          </Suspense>
         </Container>
       </Box>
     </Box>
