@@ -4,8 +4,8 @@ import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import ProjectCard from './project-card';
 
-/** 카드 너비 비율: 태블릿·데스크톱은 양옆 카드가 살짝 보이도록 64%, 모바일은 카드 1장 */
-const SLIDE_RATIO_WIDE = 0.64;
+/** 카드 너비 비율: 태블릿·데스크톱은 양옆 카드가 살짝 보이도록 54%, 모바일은 카드 1장 */
+const SLIDE_RATIO_WIDE = 0.54;
 const SLIDE_RATIO_MOBILE = 1;
 /** 카드 사이 간격(px) */
 const GAP_WIDE = 24;
