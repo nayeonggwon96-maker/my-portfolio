@@ -11,7 +11,7 @@ function CarouselSkeleton() {
     <Box sx={{ py: 2, display: 'flex', justifyContent: 'center' }} aria-busy="true" aria-label="프로젝트 불러오는 중">
       <Box
         sx={{
-          width: { xs: '100%', sm: '54%' },
+          width: { xs: '82%', sm: '54%' },
           border: '1.5px solid var(--cute-border)',
           borderRadius: '24px',
           overflow: 'hidden',

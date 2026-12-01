@@ -4,12 +4,12 @@ import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import ProjectCard from './project-card';
 
-/** 카드 너비 비율: 태블릿·데스크톱은 양옆 카드가 살짝 보이도록 54%, 모바일은 카드 1장 */
+/** 카드 너비 비율: 태블릿·데스크톱은 양옆 카드가 살짝 보이도록 54%, 모바일은 82% */
 const SLIDE_RATIO_WIDE = 0.54;
-const SLIDE_RATIO_MOBILE = 1;
+const SLIDE_RATIO_MOBILE = 0.82;
 /** 카드 사이 간격(px) */
 const GAP_WIDE = 24;
-const GAP_MOBILE = 16;
+const GAP_MOBILE = 12;
 /** 카드 너비의 이 비율 이상 끌면 다음 카드로 넘어갑니다. */
 const SWIPE_DISTANCE_RATIO = 0.18;
 /** 빠르게 튕기면(px/ms) 짧게 끌어도 넘어갑니다. */
