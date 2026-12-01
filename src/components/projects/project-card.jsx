@@ -90,7 +90,16 @@ function ProjectCard({ project, isActive = false, isPriority = false }) {
 
         <TechStackBadges items={ project.tech_stack } />
 
-        <Stack direction="row" spacing={ 1 } sx={{ pt: { xs: 2, sm: 2.5 }, mt: 'auto !important' }}>
+        <Stack
+          direction="row"
+          spacing={ 1 }
+          sx={{
+            pt: { xs: 2, sm: 2.5 },
+            mt: 'auto !important',
+            // 모바일의 좁은 카드에서는 글자가 한 줄에 들어가도록 아이콘을 숨깁니다.
+            '& .MuiButton-endIcon': { display: { xs: 'none', sm: 'inherit' } },
+          }}
+        >
           <Button
             component="a"
             href={ project.detail_url }
