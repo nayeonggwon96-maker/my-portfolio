@@ -8,6 +8,7 @@ import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import ProjectThumbnail from '../components/projects/project-thumbnail';
 import ProjectMeta from '../components/projects/project-meta';
 import TechStackBadges from '../components/projects/tech-stack-badges';
+import NextProjectLink from '../components/projects/next-project-link';
 import { primaryButtonSx, secondaryButtonSx } from '../components/projects/project-button-styles';
 import { useProject } from '../hooks/use-projects';
 
@@ -53,7 +54,7 @@ function BackLink() {
  */
 function ProjectDetailPage() {
   const { projectId } = useParams();
-  const { project, isLoading, loadError, reload } = useProject(projectId);
+  const { project, nextProject, isLoading, loadError, reload } = useProject(projectId);
 
   // 상세 페이지에 들어오면 맨 위부터 보이도록 합니다.
   useEffect(() => {
@@ -204,6 +205,8 @@ function ProjectDetailPage() {
           ) }
         </Stack>
       </Box>
+
+      { nextProject && <NextProjectLink project={ nextProject } /> }
     </Stack>
   );
 }

@@ -44,7 +44,7 @@ function App() {
           width: '100%',
           display: 'flex',
           justifyContent: 'center',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           py: { xs: 2, md: 4 },
         }}
       >

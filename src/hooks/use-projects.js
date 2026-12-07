@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase-client';
+import { LOCAL_IMAGES } from '../components/projects/local-thumbnails';
 
 /** 화면에 필요한 컬럼만 요청합니다. (select('*') 보다 응답이 가볍습니다) */
 const COLUMNS = [
@@ -43,8 +44,18 @@ function loadProjects() {
       .then(({ data, error }) => {
         pendingRequest = null;
         if (error) throw error;
-        cachedProjects = data;
-        return data;
+        // 직접 캡처한 이미지가 있으면 자동 캡처 주소 대신 사용합니다.
+        // cover_url: 세로형 커버 이미지 (없으면 thumbnail_url 을 대신 사용)
+        cachedProjects = data.map((project) => {
+          const localImages = LOCAL_IMAGES[project.id];
+          const thumbnailUrl = localImages?.thumbnail ?? project.thumbnail_url;
+          return {
+            ...project,
+            thumbnail_url: thumbnailUrl,
+            cover_url: localImages?.cover ?? thumbnailUrl,
+          };
+        });
+        return cachedProjects;
       });
   }
 
@@ -105,16 +116,27 @@ export function useProjects() {
 
 /**
  * useProject 훅
- * id 에 해당하는 프로젝트 한 개를 찾아 돌려줍니다. (목록 캐시 재사용)
+ * id 에 해당하는 프로젝트 한 개와, 목록에서 그다음 프로젝트를 돌려줍니다. (목록 캐시 재사용)
+ * 마지막 프로젝트의 다음은 첫 번째 프로젝트입니다. 프로젝트가 1개뿐이면 nextProject 는 없습니다.
  *
  * @param {string|number} id - 프로젝트 id
- * @returns {{ project: object|undefined, isLoading: boolean, loadError: string, reload: () => void }}
+ * @returns {{
+ *   project: object|undefined,
+ *   nextProject: object|undefined,
+ *   isLoading: boolean,
+ *   loadError: string,
+ *   reload: () => void,
+ * }}
  *
  * Example usage:
- * const { project, isLoading } = useProject(projectId);
+ * const { project, nextProject, isLoading } = useProject(projectId);
  */
 export function useProject(id) {
   const { projects, isLoading, loadError, reload } = useProjects();
-  const project = projects.find((item) => String(item.id) === String(id));
-  return { project, isLoading, loadError, reload };
+  const index = projects.findIndex((item) => String(item.id) === String(id));
+  const project = index >= 0 ? projects[index] : undefined;
+  const nextProject = index >= 0 && projects.length > 1
+    ? projects[(index + 1) % projects.length]
+    : undefined;
+  return { project, nextProject, isLoading, loadError, reload };
 }

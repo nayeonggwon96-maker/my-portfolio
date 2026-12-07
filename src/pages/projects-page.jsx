@@ -1,42 +1,58 @@
-import { Box, Button, Skeleton, Stack, Typography } from '@mui/material';
-import ProjectCarousel from '../components/projects/project-carousel';
+import { Box, Button, Skeleton, Stack, Typography, useMediaQuery } from '@mui/material';
+import ProjectShowcase from '../components/projects/project-showcase';
+import ProjectCardStack from '../components/projects/project-card-stack';
 import { primaryButtonSx } from '../components/projects/project-button-styles';
 import { useProjects } from '../hooks/use-projects';
 
 /**
- * 목록을 불러오는 동안 보여줄 카드 모양 스켈레톤
+ * 목록을 불러오는 동안 보여줄 스켈레톤 (PC: 가운데 세로 카드 / 모바일: 가로 카드 2장)
  */
-function CarouselSkeleton() {
-  return (
-    <Box sx={{ py: 2, display: 'flex', justifyContent: 'center' }} aria-busy="true" aria-label="프로젝트 불러오는 중">
-      <Box
-        sx={{
-          width: { xs: '82%', sm: '54%' },
-          border: '1.5px solid var(--cute-border)',
-          borderRadius: '24px',
-          overflow: 'hidden',
-          bgcolor: 'var(--cute-card)',
-        }}
-      >
-        <Skeleton variant="rectangular" animation="wave" sx={{ width: '100%', height: 'auto', aspectRatio: '4 / 3' }} />
-        <Stack spacing={ 1.25 } sx={{ p: { xs: 2, sm: 2.5 } }}>
-          <Skeleton width="40%" />
-          <Skeleton width="60%" height={ 36 } />
-          <Skeleton width="85%" />
-          <Skeleton width="50%" />
-          <Stack direction="row" spacing={ 1 }>
-            <Skeleton variant="rounded" height={ 40 } sx={{ flex: 1, borderRadius: 999 }} />
-            <Skeleton variant="rounded" height={ 40 } sx={{ flex: 1, borderRadius: 999 }} />
-          </Stack>
-        </Stack>
+function ProjectsSkeleton({ isWide }) {
+  if (isWide) {
+    return (
+      <Box aria-busy="true" aria-label="프로젝트 불러오는 중" sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <Skeleton variant="rounded" sx={{ height: 'min(calc(100vh - 300px), 620px)', aspectRatio: '2 / 3', borderRadius: '24px' }} />
       </Box>
-    </Box>
+    );
+  }
+  return (
+    <Stack spacing={ 1.5 } aria-busy="true" aria-label="프로젝트 불러오는 중">
+      <Skeleton variant="rounded" sx={{ width: '100%', height: 'auto', aspectRatio: '16 / 10', borderRadius: '20px' }} />
+      <Skeleton variant="rounded" sx={{ width: '100%', height: 'auto', aspectRatio: '16 / 10', borderRadius: '20px' }} />
+    </Stack>
+  );
+}
+
+/**
+ * 모바일 · 불러오기 전 상태에서 쓰는 페이지 제목
+ * (PC 쇼케이스는 무대 안에 제목이 들어 있어서 따로 그리지 않습니다)
+ */
+function PageHeader({ count }) {
+  return (
+    <Stack spacing={ 0.5 } sx={{ mb: 3 }}>
+      <Typography component="span" sx={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--cute-muted)' }}>
+        (Selected Works)
+      </Typography>
+      <Typography
+        component="h1"
+        sx={{ m: 0, fontFamily: 'var(--font-cute)', fontSize: '2.6rem', fontWeight: 400, lineHeight: 1.05, color: 'var(--cute-ink)' }}
+      >
+        Projects
+        { count > 0 && (
+          <Box component="sup" sx={{ ml: 1, fontSize: '0.4em', color: 'var(--cute-accent)', verticalAlign: 'super' }}>
+            { `(${count})` }
+          </Box>
+        ) }
+      </Typography>
+    </Stack>
   );
 }
 
 /**
  * ProjectsPage 컴포넌트
- * Supabase 의 projects 테이블에서 게시된 프로젝트를 불러와 슬라이드로 보여줍니다.
+ * Supabase 의 projects 테이블에서 게시된 프로젝트를 불러와 보여줍니다.
+ * - 태블릿 가로(900px) 이상: 스크롤하면 한 장씩 넘어가는 고정 무대 쇼케이스
+ * - 그보다 좁은 화면: 이미지 카드를 세로로 쌓은 목록
  *
  * Props: 없음
  *
@@ -44,11 +60,17 @@ function CarouselSkeleton() {
  * <ProjectsPage />
  */
 function ProjectsPage() {
+  const isWide = useMediaQuery((theme) => theme.breakpoints.up('md'), { noSsr: true });
   const { projects, isLoading, loadError, reload } = useProjects();
+  const hasProjects = !isLoading && !loadError && projects.length > 0;
+
+  if (hasProjects && isWide) {
+    return <ProjectShowcase projects={ projects } />;
+  }
 
   let content;
   if (isLoading) {
-    content = <CarouselSkeleton />;
+    content = <ProjectsSkeleton isWide={ isWide } />;
   } else if (loadError) {
     content = (
       <Stack spacing={ 2 } sx={{ alignItems: 'center', py: 6 }}>
@@ -63,38 +85,12 @@ function ProjectsPage() {
       </Typography>
     );
   } else {
-    content = <ProjectCarousel projects={ projects } />;
+    content = <ProjectCardStack projects={ projects } />;
   }
 
   return (
     <Box component="section" sx={{ width: '100%' }}>
-      <Stack spacing={ 1 } sx={{ alignItems: 'center', textAlign: 'center', mb: { xs: 1, md: 2 } }}>
-        <Box
-          component="span"
-          sx={{
-            px: 1.5,
-            py: 0.5,
-            borderRadius: 999,
-            fontSize: '0.75rem',
-            fontWeight: 700,
-            letterSpacing: '1px',
-            bgcolor: 'var(--cute-accent)',
-            color: 'var(--cute-on-accent)',
-          }}
-        >
-          PROJECTS
-        </Box>
-        <Typography
-          component="h1"
-          sx={{ m: 0, fontFamily: 'var(--font-cute)', fontSize: { xs: '2rem', md: '2.6rem' }, color: 'var(--cute-ink)' }}
-        >
-          Projects
-        </Typography>
-        <Typography sx={{ color: 'var(--color-text-secondary)', fontSize: { xs: '0.9rem', md: '1rem' } }}>
-          카드를 옆으로 넘기며 제가 만든 작업물을 살펴보세요 👀
-        </Typography>
-      </Stack>
-
+      <PageHeader count={ hasProjects ? projects.length : 0 } />
       { content }
     </Box>
   );
