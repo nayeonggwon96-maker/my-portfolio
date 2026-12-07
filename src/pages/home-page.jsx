@@ -1,18 +1,10 @@
 import { Stack } from '@mui/material';
 import SectionCard from '../components/ui/section-card';
 import ContactSection from '../components/landing/contact/contact-section';
+import HeroSection from '../components/landing/hero/hero-section';
 
-/** Home 페이지 자리 표시 섹션 목록 (화면에 표시되는 순서대로, Contact 는 별도 컴포넌트) */
+/** Home 페이지 자리 표시 섹션 목록 (화면에 표시되는 순서대로, Hero · Contact 는 별도 컴포넌트) */
 const homeSections = [
-  {
-    id: 'hero',
-    label: 'SECTION 01 · HERO',
-    title: 'Hero',
-    description: '여기는 Hero 섹션입니다. 메인 비주얼, 이름, 간단 소개가 들어갈 예정입니다.',
-    background: 'var(--gradient-hero)',
-    titleComponent: 'h1',
-    isFeatured: true,
-  },
   {
     id: 'about',
     label: 'SECTION 02 · ABOUT ME',
@@ -48,6 +40,7 @@ const homeSections = [
 function HomePage() {
   return (
     <Stack spacing={{ xs: 2, md: 3 }}>
+      <HeroSection />
       { homeSections.map(({ id, ...section }) => (
         <SectionCard key={ id } { ...section } />
       )) }

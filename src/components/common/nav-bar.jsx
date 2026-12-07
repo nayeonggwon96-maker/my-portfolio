@@ -1,5 +1,6 @@
 import { AppBar, Box, Container, Tab, Tabs, Toolbar } from '@mui/material';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { PROFILE } from '../landing/hero/profile-data';
 
 /** 네비게이션 탭 목록 */
 const navItems = [
@@ -50,11 +51,12 @@ function NavBar() {
           <Box
             component={ RouterLink }
             to="/"
+            aria-label={ `${PROFILE.nameKo} 포트폴리오 홈` }
             sx={{
+              display: 'inline-flex',
+              alignItems: 'baseline',
+              gap: 1,
               color: 'var(--color-secondary)',
-              fontWeight: 700,
-              fontSize: { xs: '1.25rem', md: '1.5rem' },
-              letterSpacing: '0.5px',
               textDecoration: 'none',
               '&:hover': {
                 color: 'var(--color-secondary)',
@@ -62,7 +64,19 @@ function NavBar() {
               },
             }}
           >
-            My Portfolio
+            <Box
+              component="span"
+              sx={{ fontFamily: 'var(--font-cute)', fontSize: { xs: '1.4rem', md: '1.6rem' }, lineHeight: 1 }}
+            >
+              { PROFILE.nameKo }
+            </Box>
+            <Box
+              component="span"
+              lang="en"
+              sx={{ fontSize: { xs: '0.75rem', md: '0.8rem' }, fontWeight: 700, letterSpacing: '0.1em', opacity: 0.8 }}
+            >
+              { PROFILE.nameEn }
+            </Box>
           </Box>
 
           <Tabs
