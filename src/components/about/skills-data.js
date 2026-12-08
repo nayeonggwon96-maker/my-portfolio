@@ -3,7 +3,8 @@
  *
  * skill 한 개의 모양:
  *   { id, icon, name, level, category, isMain }
- *   - icon: SKILL_ICONS 의 이름 (skill-icon.jsx 에서 실제 아이콘으로 바꿉니다)
+ *   - icon: 로고 이름 — skill-logos.js 의 키(html5, figma …) 또는 photoshop · illustrator · uiux
+ *           (skill-icon.jsx 에서 실제 로고로 그립니다)
  *   - level: 숙련도 0~100 (%)
  *   - category: SKILL_CATEGORIES 의 이름 (카테고리마다 색이 다릅니다)
  *   - isMain: 메인 스킬 여부 — Home 에 대표 스킬로 보여줄 때 사용합니다.
@@ -20,14 +21,14 @@ export const SKILL_CATEGORIES = {
 
 /** 기본 스킬 */
 export const skillsData = [
-  { id: 1, icon: 'orange-diamond', name: 'HTML', level: 60, category: 'Frontend', isMain: true },
-  { id: 2, icon: 'palette', name: 'CSS', level: 65, category: 'Frontend', isMain: true },
-  { id: 3, icon: 'zap', name: 'JavaScript', level: 60, category: 'Frontend', isMain: false },
-  { id: 4, icon: 'atom', name: 'React', level: 60, category: 'Framework', isMain: true },
-  { id: 5, icon: 'target', name: 'Figma', level: 80, category: 'Design', isMain: true },
-  { id: 6, icon: 'retouch', name: 'Photoshop', level: 80, category: 'Design', isMain: true },
-  { id: 7, icon: 'pen', name: 'Illustrator', level: 80, category: 'Design', isMain: false },
-  { id: 8, icon: 'layout', name: 'UI/UX Design', level: 75, category: 'Design', isMain: true },
+  { id: 1, icon: 'html5', name: 'HTML', level: 60, category: 'Frontend', isMain: true },
+  { id: 2, icon: 'css', name: 'CSS', level: 65, category: 'Frontend', isMain: true },
+  { id: 3, icon: 'javascript', name: 'JavaScript', level: 60, category: 'Frontend', isMain: false },
+  { id: 4, icon: 'react', name: 'React', level: 60, category: 'Framework', isMain: true },
+  { id: 5, icon: 'figma', name: 'Figma', level: 80, category: 'Design', isMain: true },
+  { id: 6, icon: 'photoshop', name: 'Photoshop', level: 80, category: 'Design', isMain: true },
+  { id: 7, icon: 'illustrator', name: 'Illustrator', level: 80, category: 'Design', isMain: false },
+  { id: 8, icon: 'uiux', name: 'UI/UX Design', level: 75, category: 'Design', isMain: true },
 ];
 
 /**
@@ -35,15 +36,15 @@ export const skillsData = [
  * level 은 추가할 때 슬라이더로 정하고, 여기 값은 처음 슬라이더 위치입니다.
  */
 export const ADDABLE_SKILLS = [
-  { key: 'vue', icon: 'leaf', name: 'Vue.js', category: 'Frontend', level: 40 },
-  { key: 'angular', icon: 'shield', name: 'Angular', category: 'Frontend', level: 40 },
-  { key: 'typescript', icon: 'code', name: 'TypeScript', category: 'Frontend', level: 40 },
-  { key: 'nodejs', icon: 'server', name: 'Node.js', category: 'Backend', level: 40 },
-  { key: 'python', icon: 'terminal', name: 'Python', category: 'Backend', level: 40 },
-  { key: 'java', icon: 'coffee', name: 'Java', category: 'Backend', level: 40 },
-  { key: 'git', icon: 'branch', name: 'Git', category: 'Tools', level: 50 },
-  { key: 'react-native', icon: 'phone', name: 'React Native', category: 'Tools', level: 40 },
-  { key: 'mongodb', icon: 'database', name: 'MongoDB', category: 'Tools', level: 40 },
+  { key: 'vue', icon: 'vuedotjs', name: 'Vue.js', category: 'Frontend', level: 40 },
+  { key: 'angular', icon: 'angular', name: 'Angular', category: 'Frontend', level: 40 },
+  { key: 'typescript', icon: 'typescript', name: 'TypeScript', category: 'Frontend', level: 40 },
+  { key: 'nodejs', icon: 'nodedotjs', name: 'Node.js', category: 'Backend', level: 40 },
+  { key: 'python', icon: 'python', name: 'Python', category: 'Backend', level: 40 },
+  { key: 'java', icon: 'java', name: 'Java', category: 'Backend', level: 40 },
+  { key: 'git', icon: 'git', name: 'Git', category: 'Tools', level: 50 },
+  { key: 'react-native', icon: 'react-native', name: 'React Native', category: 'Tools', level: 40 },
+  { key: 'mongodb', icon: 'mongodb', name: 'MongoDB', category: 'Tools', level: 40 },
 ];
 
 /* ───────── Home 연동용 도우미 ───────── */

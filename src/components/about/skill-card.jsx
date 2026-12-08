@@ -52,7 +52,7 @@ function SkillCard({ skill, delay = 0 }) {
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
-        <SkillIcon icon={ skill.icon } color={ category.color } />
+        <SkillIcon icon={ skill.icon } />
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <Typography component="h3" sx={{ m: 0, fontWeight: 800, fontSize: '1.1rem', lineHeight: 1.2, letterSpacing: '-0.02em' }}>

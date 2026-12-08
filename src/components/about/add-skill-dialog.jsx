@@ -83,7 +83,7 @@ function AddSkillDialog({ isOpen, onClose, onAdd, existingNames }) {
                       onClick={ () => handleSelect(skill) }
                       sx={{ gap: 1.5, px: 3, '&.Mui-selected': { bgcolor: 'var(--paper-deep)' }, '&.Mui-selected:hover': { bgcolor: 'var(--paper-deep)' } }}
                     >
-                      <SkillIcon icon={ skill.icon } color={ SKILL_CATEGORIES[skill.category].color } size={ 32 } />
+                      <SkillIcon icon={ skill.icon } size={ 32 } />
                       <Typography sx={{ fontWeight: 600 }}>{ skill.name }</Typography>
                     </ListItemButton>
                   )) }
