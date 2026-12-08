@@ -5,7 +5,7 @@ import { PROFILE } from '../landing/hero/profile-data';
 /** 네비게이션 탭 목록 */
 const navItems = [
   { label: 'Home', path: '/' },
-  { label: 'About Me', path: '/about' },
+  { label: 'About', path: '/about' },
   { label: 'Projects', path: '/projects' },
 ];
 
@@ -34,10 +34,10 @@ function NavBar() {
       sx={{
         bgcolor: 'var(--color-bg-primary)',
         color: 'var(--color-text-primary)',
-        borderBottom: '1px solid var(--color-primary-dark)',
+        borderBottom: '1px solid var(--line)',
       }}
     >
-      <Container maxWidth="md">
+      <Container maxWidth={ false } sx={{ maxWidth: 'var(--content-max)', px: { xs: 2, sm: 3, md: 5 } }}>
         <Toolbar
           disableGutters
           sx={{
@@ -56,24 +56,24 @@ function NavBar() {
               display: 'inline-flex',
               alignItems: 'baseline',
               gap: 1,
-              color: 'var(--color-secondary)',
+              color: 'var(--ink)',
               textDecoration: 'none',
               '&:hover': {
-                color: 'var(--color-secondary)',
+                color: 'var(--ink)',
                 textDecoration: 'none',
               },
             }}
           >
             <Box
               component="span"
-              sx={{ fontFamily: 'var(--font-cute)', fontSize: { xs: '1.4rem', md: '1.6rem' }, lineHeight: 1 }}
+              sx={{ fontWeight: 800, fontSize: { xs: '1.25rem', md: '1.35rem' }, letterSpacing: '-0.03em', lineHeight: 1 }}
             >
               { PROFILE.nameKo }
             </Box>
             <Box
               component="span"
               lang="en"
-              sx={{ fontSize: { xs: '0.75rem', md: '0.8rem' }, fontWeight: 700, letterSpacing: '0.1em', opacity: 0.8 }}
+              sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--graphite)' }}
             >
               { PROFILE.nameEn }
             </Box>
@@ -86,8 +86,8 @@ function NavBar() {
             sx={{
               width: { xs: '100%', sm: 'auto' },
               '& .MuiTabs-indicator': {
-                bgcolor: 'var(--color-primary-dark)',
-                height: 3,
+                bgcolor: 'var(--signal)',
+                height: 2,
               },
             }}
           >
@@ -100,9 +100,11 @@ function NavBar() {
                 to={ path }
                 sx={{
                   minWidth: { xs: 0, sm: 100 },
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  fontSize: { xs: '0.9rem', md: '1rem' },
+                  fontFamily: 'var(--font-mono)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  fontWeight: 500,
+                  fontSize: { xs: '0.75rem', md: '0.8rem' },
                   color: 'var(--color-text-secondary)',
                   '&:hover': {
                     color: 'var(--color-text-primary)',

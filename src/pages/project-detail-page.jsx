@@ -16,9 +16,12 @@ import { useProject } from '../hooks/use-projects';
 const sectionTitleSx = {
   m: 0,
   mb: 1.25,
-  fontFamily: 'var(--font-cute)',
-  fontSize: '1.2rem',
-  color: 'var(--cute-ink)',
+  fontFamily: 'var(--font-mono)',
+  fontSize: '0.75rem',
+  fontWeight: 500,
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase',
+  color: 'var(--ink)',
 };
 
 /**
@@ -34,8 +37,8 @@ function BackLink() {
         alignSelf: 'flex-start',
         textTransform: 'none',
         fontWeight: 600,
-        color: 'var(--cute-muted)',
-        '&:hover': { color: 'var(--cute-ink)', bgcolor: 'var(--cute-soft)', textDecoration: 'none' },
+        color: 'var(--graphite)',
+        '&:hover': { color: 'var(--ink)', bgcolor: 'var(--paper-deep)', textDecoration: 'none' },
       }}
     >
       프로젝트 목록
@@ -65,7 +68,7 @@ function ProjectDetailPage() {
     return (
       <Stack spacing={ 2 } aria-busy="true" aria-label="프로젝트 불러오는 중">
         <Skeleton width={ 120 } />
-        <Skeleton variant="rounded" sx={{ width: '100%', height: 'auto', aspectRatio: '4 / 3', borderRadius: '24px' }} />
+        <Skeleton variant="rounded" sx={{ width: '100%', height: 'auto', aspectRatio: '4 / 3', borderRadius: '4px' }} />
         <Skeleton width="50%" height={ 48 } />
         <Skeleton width="90%" />
         <Skeleton width="80%" />
@@ -76,7 +79,7 @@ function ProjectDetailPage() {
   if (loadError || !project) {
     return (
       <Stack spacing={ 2 } sx={{ alignItems: 'center', textAlign: 'center', py: 6 }}>
-        <Typography sx={{ color: 'var(--cute-muted)' }}>
+        <Typography sx={{ color: 'var(--graphite)' }}>
           { loadError || '해당 프로젝트를 찾을 수 없어요.' }
         </Typography>
         <Stack direction="row" spacing={ 1 }>
@@ -90,15 +93,14 @@ function ProjectDetailPage() {
   const hasContribution = project.contribution !== null && project.contribution !== undefined;
 
   return (
-    <Stack component="article" spacing={ 3 } sx={{ width: '100%' }}>
+    <Stack component="article" spacing={ 4 } sx={{ width: '100%', maxWidth: 1080, mx: 'auto' }}>
       <BackLink />
 
       <Box
         sx={{
-          borderRadius: '24px',
+          borderRadius: '4px',
           overflow: 'hidden',
-          border: '1.5px solid var(--cute-border)',
-          boxShadow: 'var(--cute-shadow)',
+          border: '1px solid var(--line)',
         }}
       >
         <ProjectThumbnail thumbnailUrl={ project.thumbnail_url } title={ project.title } width={ 1024 } isPriority />
@@ -108,7 +110,7 @@ function ProjectDetailPage() {
         <ProjectMeta category={ project.category } period={ project.period } />
         <Typography
           component="h1"
-          sx={{ m: 0, fontFamily: 'var(--font-cute)', fontSize: { xs: '2rem', md: '2.6rem' }, lineHeight: 1.2, color: 'var(--cute-ink)' }}
+          sx={{ m: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: { xs: '2.4rem', md: '4rem' }, lineHeight: 1, letterSpacing: '-0.035em', color: 'var(--ink)' }}
         >
           { project.title }
         </Typography>
@@ -146,17 +148,16 @@ function ProjectDetailPage() {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' },
-          gap: 3,
-          p: { xs: 2.5, md: 3.5 },
-          borderRadius: '24px',
-          background: 'var(--cute-bg)',
+          gap: { xs: 4, md: 6 },
+          pt: { xs: 3, md: 4 },
+          borderTop: '1px solid var(--ink)',
         }}
       >
         <Stack spacing={ 3 }>
           { project.long_description && (
             <Box>
               <Typography component="h2" sx={ sectionTitleSx }>프로젝트 소개</Typography>
-              <Typography sx={{ lineHeight: 1.8, color: 'var(--cute-ink)', whiteSpace: 'pre-wrap' }}>
+              <Typography sx={{ lineHeight: 1.8, color: 'var(--ink)', whiteSpace: 'pre-wrap' }}>
                 { project.long_description }
               </Typography>
             </Box>
@@ -168,8 +169,8 @@ function ProjectDetailPage() {
               <Stack component="ul" spacing={ 1 } sx={{ m: 0, p: 0, listStyle: 'none' }}>
                 { project.features.map((feature) => (
                   <Stack component="li" key={ feature } direction="row" spacing={ 1 } sx={{ alignItems: 'center' }}>
-                    <CheckCircleRoundedIcon sx={{ fontSize: '1.1rem', color: 'var(--cute-accent)' }} aria-hidden />
-                    <Typography sx={{ color: 'var(--cute-ink)' }}>{ feature }</Typography>
+                    <CheckCircleRoundedIcon sx={{ fontSize: '1.1rem', color: 'var(--ink)' }} aria-hidden />
+                    <Typography sx={{ color: 'var(--ink)' }}>{ feature }</Typography>
                   </Stack>
                 )) }
               </Stack>
@@ -195,11 +196,11 @@ function ProjectDetailPage() {
                     flex: 1,
                     height: 10,
                     borderRadius: 999,
-                    bgcolor: 'var(--cute-card)',
-                    '& .MuiLinearProgress-bar': { borderRadius: 999, bgcolor: 'var(--cute-accent)' },
+                    bgcolor: 'var(--line)',
+                    '& .MuiLinearProgress-bar': { borderRadius: 999, bgcolor: 'var(--ink)' },
                   }}
                 />
-                <Typography sx={{ fontWeight: 700, color: 'var(--cute-ink)' }}>{ `${project.contribution}%` }</Typography>
+                <Typography sx={{ fontWeight: 700, color: 'var(--ink)' }}>{ `${project.contribution}%` }</Typography>
               </Stack>
             </Box>
           ) }

@@ -36,7 +36,7 @@ function ProjectThumbnail({ thumbnailUrl, title, width = 800, isPriority = false
         width: '100%',
         aspectRatio: '4 / 3',
         overflow: 'hidden',
-        bgcolor: 'var(--cute-soft)',
+        bgcolor: 'var(--paper-deep)',
         ...sx,
       }}
     >
@@ -57,10 +57,10 @@ function ProjectThumbnail({ thumbnailUrl, title, width = 800, isPriority = false
             alignItems: 'center',
             justifyContent: 'center',
             p: 2,
-            background: 'var(--cute-bg)',
+            background: 'var(--paper-deep)',
           }}
         >
-          <Typography sx={{ fontFamily: 'var(--font-cute)', fontSize: '1.4rem', color: 'var(--cute-muted)' }}>
+          <Typography sx={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.4rem', color: 'var(--graphite)' }}>
             { title }
           </Typography>
         </Box>

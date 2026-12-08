@@ -1,8 +1,10 @@
-import SectionCard from '../components/ui/section-card';
+import { Stack } from '@mui/material';
+import AboutSection from '../components/landing/about/about-section';
+import SkillSection from '../components/landing/skills/skill-section';
 
 /**
  * AboutPage 컴포넌트
- * 상세 자기소개가 들어갈 About Me 페이지의 자리 표시용 화면입니다.
+ * 자기소개(About)와 스킬 영수증(Skills)을 한 페이지에서 보여줍니다.
  *
  * Props: 없음
  *
@@ -11,14 +13,10 @@ import SectionCard from '../components/ui/section-card';
  */
 function AboutPage() {
   return (
-    <SectionCard
-      label="PAGE · ABOUT ME"
-      title="About Me"
-      description="About Me 페이지가 개발될 공간입니다. 상세한 자기소개가 들어갈 예정입니다."
-      background="var(--gradient-hero)"
-      titleComponent="h1"
-      isFeatured
-    />
+    <Stack spacing={{ xs: 12, md: 20 }} sx={{ pt: { xs: 2, md: 4 } }}>
+      <AboutSection titleComponent="h1" />
+      <SkillSection />
+    </Stack>
   );
 }
 

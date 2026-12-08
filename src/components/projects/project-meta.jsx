@@ -29,10 +29,12 @@ function ProjectMeta({ category, period, contribution }) {
             px: 1.25,
             py: 0.25,
             borderRadius: 999,
-            bgcolor: 'var(--cute-accent)',
-            color: 'var(--cute-on-accent)',
-            fontSize: '0.75rem',
-            fontWeight: 700,
+            border: '1px solid var(--ink)',
+            color: 'var(--ink)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.7rem',
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
           }}
         >
           { category }
@@ -42,7 +44,7 @@ function ProjectMeta({ category, period, contribution }) {
       { period && (
         <Typography
           component="span"
-          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: '0.8rem', color: 'var(--cute-muted)' }}
+          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: '0.8rem', color: 'var(--graphite)' }}
         >
           <CalendarMonthOutlinedIcon sx={{ fontSize: '1rem' }} aria-hidden />
           { period }
@@ -52,7 +54,7 @@ function ProjectMeta({ category, period, contribution }) {
       { hasContribution && (
         <Typography
           component="span"
-          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: '0.8rem', color: 'var(--cute-muted)' }}
+          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: '0.8rem', color: 'var(--graphite)' }}
         >
           <VolunteerActivismOutlinedIcon sx={{ fontSize: '1rem' }} aria-hidden />
           { `기여도 ${contribution}%` }

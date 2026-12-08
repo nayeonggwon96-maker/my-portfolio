@@ -31,13 +31,13 @@ function ProjectCardStack({ projects }) {
                 display: 'block',
                 aspectRatio: '16 / 10',
                 overflow: 'hidden',
-                borderRadius: '20px',
-                border: '1.5px solid var(--cute-border)',
-                bgcolor: 'var(--cute-soft)',
+                borderRadius: '4px',
+                border: '1px solid var(--line)',
+                bgcolor: 'var(--paper-deep)',
                 color: '#FFFFFF',
                 '&:hover': { color: '#FFFFFF', textDecoration: 'none' },
                 '&:active .stack-cover': { transform: 'scale(1.03)' },
-                '&:focus-visible': { outline: '3px solid var(--cute-accent)', outlineOffset: 3 },
+                '&:focus-visible': { outline: '2px solid var(--signal)', outlineOffset: 3 },
               }}
             >
               { src && (
@@ -67,7 +67,7 @@ function ProjectCardStack({ projects }) {
                 sx={{
                   position: 'absolute',
                   inset: 0,
-                  background: 'linear-gradient(180deg, rgba(74, 51, 67, 0.8) 0%, rgba(74, 51, 67, 0.25) 40%, rgba(74, 51, 67, 0.25) 55%, rgba(74, 51, 67, 0.85) 100%)',
+                  background: 'linear-gradient(180deg, rgba(17, 17, 17, 0.8) 0%, rgba(17, 17, 17, 0.3) 40%, rgba(17, 17, 17, 0.3) 55%, rgba(17, 17, 17, 0.85) 100%)',
                 }}
               />
 
@@ -85,7 +85,7 @@ function ProjectCardStack({ projects }) {
               >
                 <Typography
                   component="h2"
-                  sx={{ m: 0, fontFamily: 'var(--font-cute)', fontWeight: 400, fontSize: '1.4rem', lineHeight: 1.2 }}
+                  sx={{ m: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.5rem', lineHeight: 1.1, letterSpacing: '-0.02em' }}
                 >
                   { project.title }
                 </Typography>

@@ -25,13 +25,13 @@ function NextProjectLink({ project }) {
         alignItems: 'center',
         gap: { xs: 2, sm: 3 },
         pt: { xs: 3, md: 4 },
-        borderTop: '1.5px solid var(--cute-border)',
-        color: 'var(--cute-ink)',
-        '&:hover': { color: 'var(--cute-ink)', textDecoration: 'none' },
-        '&:focus-visible': { outline: '3px solid var(--cute-accent)', outlineOffset: 4, borderRadius: '8px' },
+        borderTop: '1px solid var(--ink)',
+        color: 'var(--ink)',
+        '&:hover': { color: 'var(--ink)', textDecoration: 'none' },
+        '&:focus-visible': { outline: '2px solid var(--signal)', outlineOffset: 4, borderRadius: '4px' },
         '@media (hover: hover) and (pointer: fine)': {
-          '&:hover .next-project-title': { transform: 'translateX(10px)', color: 'var(--color-link)' },
-          '&:hover .next-project-arrow': { transform: 'translateX(6px)' },
+          '&:hover .next-project-title': { transform: 'translateX(10px)' },
+          '&:hover .next-project-arrow': { color: 'var(--signal)', transform: 'translateX(6px)' },
           '&:hover .project-thumbnail-image': { transform: 'scale(1.06)' },
         },
         '@media (prefers-reduced-motion: reduce)': {
@@ -40,7 +40,7 @@ function NextProjectLink({ project }) {
       }}
     >
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography sx={{ mb: 0.5, fontSize: '0.85rem', fontWeight: 700, color: 'var(--cute-muted)' }}>
+        <Typography sx={{ mb: 0.5, fontFamily: 'var(--font-mono)', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--graphite)' }}>
           (Next project)
         </Typography>
         <Typography
@@ -50,7 +50,9 @@ function NextProjectLink({ project }) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 1,
-            fontFamily: 'var(--font-cute)',
+            fontFamily: 'var(--font-display)',
+            fontWeight: 800,
+            letterSpacing: '-0.03em',
             fontSize: { xs: '1.7rem', md: '2.6rem' },
             lineHeight: 1.2,
             wordBreak: 'keep-all',
@@ -73,8 +75,8 @@ function NextProjectLink({ project }) {
         sx={{
           flex: '0 0 auto',
           width: { xs: 104, sm: 200 },
-          borderRadius: '16px',
-          border: '1.5px solid var(--cute-border)',
+          borderRadius: '4px',
+          border: '1px solid var(--line)',
         }}
       />
     </Box>

@@ -1,36 +1,14 @@
 import { Stack } from '@mui/material';
-import SectionCard from '../components/ui/section-card';
-import ContactSection from '../components/landing/contact/contact-section';
 import HeroSection from '../components/landing/hero/hero-section';
-
-/** Home 페이지 자리 표시 섹션 목록 (화면에 표시되는 순서대로, Hero · Contact 는 별도 컴포넌트) */
-const homeSections = [
-  {
-    id: 'about',
-    label: 'SECTION 02 · ABOUT ME',
-    title: 'About Me',
-    description: '여기는 About Me 섹션입니다. 간단한 자기소개와 \'더 알아보기\' 버튼이 들어갈 예정입니다.',
-    background: 'var(--color-bg-primary)',
-  },
-  {
-    id: 'skill-tree',
-    label: 'SECTION 03 · SKILL TREE',
-    title: 'Skill Tree',
-    description: '여기는 Skill Tree 섹션입니다. 기술 스택을 트리나 프로그레스바로 시각화할 예정입니다.',
-    background: 'var(--surface-pastel-lavender)',
-  },
-  {
-    id: 'projects',
-    label: 'SECTION 04 · PROJECTS',
-    title: 'Projects',
-    description: '여기는 Projects 섹션입니다. 대표작 썸네일 3-4개와 \'더 보기\' 버튼이 들어갈 예정입니다.',
-    background: 'var(--color-bg-secondary)',
-  },
-];
+import AboutSection from '../components/landing/about/about-section';
+import SkillSection from '../components/landing/skills/skill-section';
+import SelectedWorks from '../components/landing/projects/selected-works';
+import ContactSection from '../components/landing/contact/contact-section';
 
 /**
  * HomePage 컴포넌트
- * Hero · About Me · Skill Tree · Projects · Contact 5개 섹션을 세로로 나열합니다.
+ * (01) Hero · (02) About · (03) Skills · (04) Selected works · (05) Contact 를 세로로 나열합니다.
+ * 섹션 사이 간격은 기획서 기준 PC 160px / 모바일 96px 입니다.
  *
  * Props: 없음
  *
@@ -39,11 +17,11 @@ const homeSections = [
  */
 function HomePage() {
   return (
-    <Stack spacing={{ xs: 2, md: 3 }}>
+    <Stack spacing={{ xs: 12, md: 20 }}>
       <HeroSection />
-      { homeSections.map(({ id, ...section }) => (
-        <SectionCard key={ id } { ...section } />
-      )) }
+      <AboutSection />
+      <SkillSection />
+      <SelectedWorks />
       <ContactSection />
     </Stack>
   );

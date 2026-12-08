@@ -38,7 +38,7 @@ function TechStackBadges({ items, size = 'small' }) {
             py: size === 'small' ? 0.4 : 0.6,
             borderRadius: 999,
             bgcolor: BADGE_COLORS[index % BADGE_COLORS.length],
-            color: 'var(--cute-ink)',
+            color: 'var(--ink)',
             fontSize: size === 'small' ? '0.75rem' : '0.85rem',
             fontWeight: 600,
             lineHeight: 1.4,

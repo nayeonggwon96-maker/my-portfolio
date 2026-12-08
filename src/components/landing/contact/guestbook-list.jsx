@@ -23,7 +23,7 @@ function GuestbookList({ entries, isLoading, loadError }) {
     if (isLoading) {
       return (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress size={ 24 } sx={{ color: 'var(--cute-ink)' }} />
+          <CircularProgress size={ 24 } sx={{ color: 'var(--ink)' }} />
         </Box>
       );
     }
@@ -32,10 +32,10 @@ function GuestbookList({ entries, isLoading, loadError }) {
     }
     if (entries.length === 0) {
       return (
-        <Typography sx={{ color: 'var(--cute-muted)', textAlign: 'center', py: 6, fontSize: '0.9rem' }}>
+        <Typography sx={{ color: 'var(--graphite)', textAlign: 'center', py: 6, fontSize: '0.9rem' }}>
           아직 쪽지가 없어요.
           <br />
-          첫 번째 쪽지를 남겨주세요 💌
+          첫 번째 쪽지를 남겨주세요
         </Typography>
       );
     }

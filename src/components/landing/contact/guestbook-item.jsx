@@ -6,7 +6,7 @@ import { formatDate } from '../../../utils/format-date';
  * 방명록 id 로 색을 고르므로 새 글이 추가돼도 기존 글 색은 바뀌지 않습니다.
  */
 const BUBBLE_COLORS = [
-  'var(--note-pink)',
+  'var(--paper-deep)',
   'var(--note-lavender)',
   'var(--note-mint)',
   'var(--note-lime)',
@@ -36,7 +36,7 @@ function GuestbookItem({ entry, onPhotoClick }) {
       sx={{
         alignItems: 'flex-start',
         p: { xs: 1.75, sm: 2 },
-        borderRadius: '20px',
+        borderRadius: '4px',
         bgcolor: BUBBLE_COLORS[entry.id % BUBBLE_COLORS.length],
       }}
     >
@@ -48,7 +48,7 @@ function GuestbookItem({ entry, onPhotoClick }) {
           width: 44,
           height: 44,
           borderRadius: '50%',
-          bgcolor: 'var(--cute-card)',
+          bgcolor: 'var(--paper)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -70,10 +70,10 @@ function GuestbookItem({ entry, onPhotoClick }) {
             mb: 0.75,
           }}
         >
-          <Typography sx={{ fontSize: '0.9rem', color: 'var(--cute-ink)' }}>
+          <Typography sx={{ fontSize: '0.9rem', color: 'var(--ink)' }}>
             <Box component="span" sx={{ fontWeight: 600 }}>{ entry.display_name }</Box>
             { meta && (
-              <Box component="span" sx={{ color: 'var(--cute-muted)', fontSize: '0.8rem' }}>
+              <Box component="span" sx={{ color: 'var(--graphite)', fontSize: '0.8rem' }}>
                 { ` · ${meta}` }
               </Box>
             ) }
@@ -81,7 +81,7 @@ function GuestbookItem({ entry, onPhotoClick }) {
           <Typography
             component="time"
             dateTime={ entry.created_at }
-            sx={{ flexShrink: 0, fontSize: '0.75rem', color: 'var(--cute-muted)' }}
+            sx={{ flexShrink: 0, fontSize: '0.75rem', color: 'var(--graphite)' }}
           >
             { formatDate(entry.created_at) }
           </Typography>
@@ -91,7 +91,7 @@ function GuestbookItem({ entry, onPhotoClick }) {
           sx={{
             fontSize: '0.95rem',
             lineHeight: 1.6,
-            color: 'var(--cute-ink)',
+            color: 'var(--ink)',
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
           }}
@@ -114,7 +114,7 @@ function GuestbookItem({ entry, onPhotoClick }) {
             src={ entry.photo_url }
             alt={ `${entry.display_name}님이 첨부한 사진` }
             loading="lazy"
-            sx={{ display: 'block', width: 64, height: 64, objectFit: 'cover', borderRadius: '12px' }}
+            sx={{ display: 'block', width: 64, height: 64, objectFit: 'cover', borderRadius: '4px' }}
           />
         </Box>
       ) }

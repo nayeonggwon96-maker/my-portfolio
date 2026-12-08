@@ -29,7 +29,7 @@ const metaTextSx = {
   lineHeight: 1.6,
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
-  color: 'var(--cute-ink)',
+  color: 'var(--ink)',
 };
 
 /**
@@ -50,11 +50,12 @@ function pad2(value) {
  *
  * Props:
  * @param {Array<object>} projects - 프로젝트 목록 (1개 이상) [Required]
+ * @param {React.ReactNode} headerExtra - 섹션 제목 옆에 붙일 요소 (예: 기술 필터 표시) [Optional]
  *
  * Example usage:
  * <ProjectShowcase projects={ projects } />
  */
-function ProjectShowcase({ projects }) {
+function ProjectShowcase({ projects, headerExtra = null }) {
   const trackRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const lastIndex = projects.length - 1;
@@ -118,15 +119,16 @@ function ProjectShowcase({ projects }) {
       >
         {/* 윗줄: 섹션 제목 */}
         <Box sx={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'baseline', gap: 1 }}>
-          <Typography component="span" sx={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--cute-muted)' }}>
+          <Typography component="span" sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--graphite)' }}>
             (Selected Works)
           </Typography>
           <Typography
             component="h1"
-            sx={{ m: 0, fontFamily: 'var(--font-cute)', fontSize: '1.4rem', fontWeight: 400, color: 'var(--cute-ink)' }}
+            sx={{ m: 0, fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink)' }}
           >
             Projects
           </Typography>
+          { headerExtra }
         </Box>
 
         {/* 왼쪽: 분야 · 기간 · 기술 스택 */}
@@ -134,7 +136,7 @@ function ProjectShowcase({ projects }) {
           { activeProject.category && <Typography sx={ metaTextSx }>{ activeProject.category }</Typography> }
           { activeProject.period && <Typography sx={ metaTextSx }>{ activeProject.period }</Typography> }
           { activeProject.tech_stack?.length > 0 && (
-            <Typography sx={{ ...metaTextSx, color: 'var(--cute-muted)' }}>
+            <Typography sx={{ ...metaTextSx, color: 'var(--graphite)' }}>
               { activeProject.tech_stack.join(', ') }
             </Typography>
           ) }
@@ -153,13 +155,13 @@ function ProjectShowcase({ projects }) {
             minHeight: 320,
             aspectRatio: '2 / 3',
             overflow: 'hidden',
-            borderRadius: '24px',
-            border: '1.5px solid var(--cute-border)',
-            bgcolor: 'var(--cute-soft)',
-            boxShadow: '0 20px 50px rgba(255, 145, 195, 0.28)',
+            borderRadius: '4px',
+            border: '1px solid var(--line)',
+            bgcolor: 'var(--paper-deep)',
+            boxShadow: '0 30px 60px rgba(17, 17, 17, 0.18)',
             color: '#FFFFFF',
             '&:hover': { color: '#FFFFFF', textDecoration: 'none' },
-            '&:focus-visible': { outline: '3px solid var(--cute-accent)', outlineOffset: 4 },
+            '&:focus-visible': { outline: '2px solid var(--signal)', outlineOffset: 4 },
             // 평소엔 이미지를 살짝 흐리고 어둡게 해서 제목을 강조하고, 마우스를 올리면 또렷하게 보여줍니다.
             '&:hover .showcase-cover, &:focus-visible .showcase-cover': { filter: 'none', transform: 'scale(1.04)' },
             '&:hover .showcase-dim, &:focus-visible .showcase-dim': { opacity: 0.45 },
@@ -203,7 +205,7 @@ function ProjectShowcase({ projects }) {
             sx={{
               position: 'absolute',
               inset: 0,
-              background: 'radial-gradient(ellipse at center, rgba(74, 51, 67, 0.75) 0%, rgba(74, 51, 67, 0.45) 75%)',
+              background: 'radial-gradient(ellipse at center, rgba(17, 17, 17, 0.78) 0%, rgba(17, 17, 17, 0.5) 75%)',
               transition: 'opacity 400ms ease',
             }}
           />
@@ -239,10 +241,11 @@ function ProjectShowcase({ projects }) {
               component="h2"
               sx={{
                 m: 0,
-                fontFamily: 'var(--font-cute)',
-                fontWeight: 400,
+                fontFamily: 'var(--font-display)',
+                fontWeight: 800,
                 fontSize: 'clamp(2rem, 4vw, 3.2rem)',
-                lineHeight: 1.15,
+                lineHeight: 1.05,
+                letterSpacing: '-0.03em',
                 wordBreak: 'keep-all',
                 textShadow: '0 2px 16px rgba(0, 0, 0, 0.35)',
                 ...riseInSx,
@@ -262,7 +265,7 @@ function ProjectShowcase({ projects }) {
             fontSize: '0.95rem',
             fontWeight: 700,
             fontVariantNumeric: 'tabular-nums',
-            color: 'var(--cute-ink)',
+            color: 'var(--ink)',
           }}
         >
           <Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
@@ -292,15 +295,15 @@ function ProjectShowcase({ projects }) {
                       p: 0,
                       overflow: 'hidden',
                       cursor: 'pointer',
-                      borderRadius: '8px',
+                      borderRadius: '2px',
                       border: '2px solid',
-                      borderColor: isActive ? 'var(--cute-accent)' : 'transparent',
-                      bgcolor: 'var(--cute-soft)',
+                      borderColor: isActive ? 'var(--signal)' : 'transparent',
+                      bgcolor: 'var(--paper-deep)',
                       opacity: isActive ? 1 : 0.55,
                       transform: isActive ? 'translateY(-4px)' : 'none',
                       transition: 'opacity 300ms ease, transform 300ms ease, border-color 300ms ease',
                       '&:hover': { opacity: 1 },
-                      '&:focus-visible': { outline: '3px solid var(--cute-accent)', outlineOffset: 2 },
+                      '&:focus-visible': { outline: '2px solid var(--signal)', outlineOffset: 2 },
                     }}
                   >
                     <Box
@@ -319,8 +322,11 @@ function ProjectShowcase({ projects }) {
             aria-hidden
             sx={{
               justifySelf: 'end',
-              fontSize: '0.8rem',
-              color: 'var(--cute-muted)',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.75rem',
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: 'var(--graphite)',
               opacity: activeIndex < lastIndex ? 1 : 0,
               transition: 'opacity 300ms ease',
             }}

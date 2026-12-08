@@ -10,12 +10,12 @@ import { Box, Stack, Typography } from '@mui/material';
  * @param {string} label - 위쪽 작은 라벨 (예: 'EMAIL') [Required]
  * @param {string} value - 아래쪽 표시 값 [Required]
  * @param {string} href - 링크 주소 (mailto:, tel:, https:// 등) [Optional]
- * @param {string} tint - 아이콘 동그라미 배경색 (CSS 값) [Optional, 기본값: 'var(--note-pink)']
+ * @param {string} tint - 아이콘 동그라미 배경색 (CSS 값) [Optional, 기본값: 'var(--paper-deep)']
  *
  * Example usage:
  * <IconTextItem Icon={ GitHubIcon } label="GITHUB" value="@my-id" href="https://github.com/my-id" />
  */
-function IconTextItem({ Icon, label, value, href, tint = 'var(--note-pink)' }) {
+function IconTextItem({ Icon, label, value, href, tint = 'var(--paper-deep)' }) {
   const isExternal = href?.startsWith('http');
 
   return (
@@ -30,14 +30,14 @@ function IconTextItem({ Icon, label, value, href, tint = 'var(--note-pink)' }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'var(--cute-ink)',
+          color: 'var(--ink)',
         }}
       >
         <Icon sx={{ fontSize: 20 }} aria-hidden />
       </Box>
 
       <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: '0.65rem', letterSpacing: '0.18em', color: 'var(--cute-muted)' }}>
+        <Typography sx={{ fontSize: '0.65rem', letterSpacing: '0.18em', color: 'var(--graphite)' }}>
           { label }
         </Typography>
         { href ? (
@@ -47,7 +47,7 @@ function IconTextItem({ Icon, label, value, href, tint = 'var(--note-pink)' }) {
             target={ isExternal ? '_blank' : undefined }
             rel={ isExternal ? 'noopener noreferrer' : undefined }
             sx={{
-              color: 'var(--cute-ink)',
+              color: 'var(--ink)',
               fontSize: '1rem',
               wordBreak: 'break-all',
               '&:hover': { color: 'var(--color-accent)', textDecoration: 'none' },
@@ -56,7 +56,7 @@ function IconTextItem({ Icon, label, value, href, tint = 'var(--note-pink)' }) {
             { value }
           </Box>
         ) : (
-          <Typography sx={{ fontSize: '1rem', color: 'var(--cute-ink)' }}>{ value }</Typography>
+          <Typography sx={{ fontSize: '1rem', color: 'var(--ink)' }}>{ value }</Typography>
         ) }
       </Box>
     </Stack>

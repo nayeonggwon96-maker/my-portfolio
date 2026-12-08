@@ -20,20 +20,20 @@ const PHONE_PATTERN = /^[0-9+\- ]{7,20}$/;
 
 /** 테두리형 입력칸 공통 스타일 (귀여운 테마: 둥근 모서리 + 핑크 포커스) */
 const fieldSx = {
-  '& .MuiInputLabel-root': { color: 'var(--cute-muted)' },
-  '& .MuiInputLabel-root.Mui-focused': { color: 'var(--cute-accent)' },
+  '& .MuiInputLabel-root': { color: 'var(--graphite)' },
+  '& .MuiInputLabel-root.Mui-focused': { color: 'var(--ink)' },
   '& .MuiInputLabel-root.Mui-error': { color: 'error.main' },
   '& .MuiOutlinedInput-root': {
-    borderRadius: '16px',
-    bgcolor: 'var(--cute-card)',
-    color: 'var(--cute-ink)',
-    '& fieldset': { borderColor: 'var(--cute-border)', borderWidth: 2 },
-    '&:hover fieldset': { borderColor: 'var(--cute-accent)' },
-    '&.Mui-focused fieldset': { borderColor: 'var(--cute-accent)', borderWidth: 2 },
+    borderRadius: '4px',
+    bgcolor: 'var(--paper)',
+    color: 'var(--ink)',
+    '& fieldset': { borderColor: 'var(--line)', borderWidth: 1 },
+    '&:hover fieldset': { borderColor: 'var(--ink)' },
+    '&.Mui-focused fieldset': { borderColor: 'var(--ink)', borderWidth: 1 },
     '&.Mui-error fieldset': { borderColor: 'error.main' },
   },
   '& .MuiFormHelperText-root': { mx: 0.5 },
-  '& .MuiSvgIcon-root': { color: 'var(--cute-muted)' },
+  '& .MuiSvgIcon-root': { color: 'var(--graphite)' },
 };
 
 /**
@@ -124,7 +124,7 @@ function GuestbookForm({ onSubmit }) {
       await onSubmit(form, photoFile);
       setForm(INITIAL_FORM);
       updatePhoto(null);
-      setStatus({ type: 'success', text: '방명록이 등록되었어요. 고마워요! 💌' });
+      setStatus({ type: 'success', text: '방명록이 등록되었어요. 고마워요!' });
     } catch (error) {
       setStatus({ type: 'error', text: error.message });
     } finally {
@@ -136,7 +136,7 @@ function GuestbookForm({ onSubmit }) {
     <Stack component="form" spacing={ 2.5 } onSubmit={ handleSubmit } noValidate>
       {/* 이모지 선택 */}
       <Box>
-        <Typography sx={{ fontSize: '0.75rem', color: 'var(--cute-muted)', mb: 1 }}>
+        <Typography sx={{ fontSize: '0.75rem', color: 'var(--graphite)', mb: 1 }}>
           오늘의 기분
         </Typography>
         <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.75 }} role="radiogroup" aria-label="이모지 선택">
@@ -157,11 +157,11 @@ function GuestbookForm({ onSubmit }) {
                   cursor: 'pointer',
                   borderRadius: '50%',
                   border: '2px solid',
-                  borderColor: isSelected ? 'var(--cute-accent)' : 'var(--cute-border)',
-                  bgcolor: isSelected ? 'var(--note-pink)' : 'var(--cute-card)',
+                  borderColor: isSelected ? 'var(--ink)' : 'var(--line)',
+                  bgcolor: isSelected ? 'var(--paper-deep)' : 'var(--paper)',
                   transform: isSelected ? 'scale(1.12)' : 'none',
                   transition: 'all 0.15s',
-                  '&:hover': { borderColor: 'var(--cute-accent)', transform: 'scale(1.12) rotate(-6deg)' },
+                  '&:hover': { borderColor: 'var(--ink)', transform: 'scale(1.12) rotate(-6deg)' },
                 }}
               >
                 { emoji }
@@ -210,7 +210,7 @@ function GuestbookForm({ onSubmit }) {
               component="img"
               src={ photoPreview }
               alt="업로드할 사진 미리보기"
-              sx={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '16px' }}
+              sx={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '4px' }}
             />
             <IconButton
               size="small"
@@ -220,9 +220,9 @@ function GuestbookForm({ onSubmit }) {
                 position: 'absolute',
                 top: -10,
                 right: -10,
-                bgcolor: 'var(--cute-accent)',
-                color: 'var(--cute-on-accent)',
-                '&:hover': { bgcolor: 'var(--cute-accent-hover)' },
+                bgcolor: 'var(--ink)',
+                color: 'var(--paper)',
+                '&:hover': { bgcolor: 'var(--ink)' },
               }}
             >
               <CloseIcon sx={{ fontSize: 14 }} />
@@ -233,7 +233,7 @@ function GuestbookForm({ onSubmit }) {
             variant="text"
             startIcon={ <AddPhotoAlternateOutlinedIcon /> }
             onClick={ () => fileInputRef.current?.click() }
-            sx={{ color: 'var(--cute-accent)', textTransform: 'none', px: 0, '&:hover': { color: 'var(--cute-accent-hover)', bgcolor: 'transparent' } }}
+            sx={{ color: 'var(--ink)', textTransform: 'none', px: 0, '&:hover': { color: 'var(--ink)', bgcolor: 'transparent' } }}
           >
             사진 첨부 (선택 · 5MB 이하)
           </Button>
@@ -242,7 +242,7 @@ function GuestbookForm({ onSubmit }) {
 
       {/* 선택 정보: 처음부터 입력칸으로 표시 */}
       <Box>
-        <Typography sx={{ fontSize: '0.75rem', color: 'var(--cute-muted)', mb: 1.5 }}>
+        <Typography sx={{ fontSize: '0.75rem', color: 'var(--graphite)', mb: 1.5 }}>
           추가 정보 (선택)
         </Typography>
         <Stack spacing={ 2 }>
@@ -292,8 +292,8 @@ function GuestbookForm({ onSubmit }) {
             />
           </Stack>
           <Stack direction="row" spacing={ 0.75 } sx={{ alignItems: 'center' }}>
-            <LockOutlinedIcon sx={{ fontSize: 14, color: 'var(--cute-muted)' }} />
-            <Typography sx={{ fontSize: '0.75rem', color: 'var(--cute-muted)' }}>
+            <LockOutlinedIcon sx={{ fontSize: 14, color: 'var(--graphite)' }} />
+            <Typography sx={{ fontSize: '0.75rem', color: 'var(--graphite)' }}>
               이메일과 전화번호는 비공개로 저장되며 방명록에 표시되지 않아요.
             </Typography>
           </Stack>
@@ -301,7 +301,7 @@ function GuestbookForm({ onSubmit }) {
       </Box>
 
       { status && (
-        <Alert severity={ status.type } onClose={ () => setStatus(null) } sx={{ borderRadius: '16px' }}>
+        <Alert severity={ status.type } onClose={ () => setStatus(null) } sx={{ borderRadius: '4px' }}>
           { status.text }
         </Alert>
       ) }
@@ -316,17 +316,17 @@ function GuestbookForm({ onSubmit }) {
           px: 5,
           alignSelf: { md: 'flex-end' },
           borderRadius: 999,
-          bgcolor: 'var(--cute-accent)',
-          color: 'var(--cute-on-accent)',
-          fontFamily: 'var(--font-cute)',
-          fontSize: '1.05rem',
-          boxShadow: '0 4px 0 var(--cute-accent-hover)',
-          transition: 'all 0.15s',
-          '&:hover': { bgcolor: 'var(--cute-accent-hover)', transform: 'translateY(-1px)', boxShadow: '0 5px 0 var(--cute-accent-hover)' },
-          '&:active': { transform: 'translateY(3px)', boxShadow: '0 1px 0 var(--cute-accent-hover)' },
+          bgcolor: 'var(--ink)',
+          color: 'var(--paper)',
+          fontSize: '1rem',
+          fontWeight: 700,
+          boxShadow: 'none',
+          transition: 'color 200ms ease, transform 120ms ease',
+          '&:hover': { bgcolor: 'var(--ink)', color: 'var(--signal)' },
+          '&:active': { transform: 'scale(0.97)' },
         }}
       >
-        { isSubmitting ? '보내는 중...' : '쪽지 보내기 💌' }
+        { isSubmitting ? '보내는 중...' : '쪽지 보내기' }
       </Button>
     </Stack>
   );

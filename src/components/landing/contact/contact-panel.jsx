@@ -25,21 +25,22 @@ function ContactPanel({ eyebrow, title, description, children, variant = 'outlin
         display: 'flex',
         flexDirection: 'column',
         p: isPlain ? { xs: 1, md: 4 } : { xs: 3, md: 4 },
-        borderRadius: '28px',
+        borderRadius: '4px',
         border: '2px solid',
-        borderColor: isPlain ? 'transparent' : 'var(--cute-border)',
-        bgcolor: isPlain ? 'transparent' : 'var(--cute-card)',
-        boxShadow: isPlain ? 'none' : 'var(--cute-shadow)',
-        color: 'var(--cute-ink)',
+        borderColor: isPlain ? 'transparent' : 'var(--line)',
+        bgcolor: isPlain ? 'transparent' : 'var(--paper)',
+        boxShadow: isPlain ? 'none' : 'none',
+        color: 'var(--ink)',
       }}
     >
       <Typography
         component="span"
         sx={{
+          fontFamily: 'var(--font-mono)',
           fontSize: '0.7rem',
-          fontWeight: 600,
-          letterSpacing: '0.2em',
-          color: 'var(--cute-accent)',
+          fontWeight: 500,
+          letterSpacing: '0.12em',
+          color: 'var(--graphite)',
           mb: 1,
         }}
       >
@@ -50,15 +51,16 @@ function ContactPanel({ eyebrow, title, description, children, variant = 'outlin
         sx={{
           m: 0,
           mb: description ? 0.75 : 3,
-          fontFamily: 'var(--font-cute)',
+          fontFamily: 'var(--font-heading)',
           fontSize: { xs: '1.35rem', md: '1.5rem' },
-          fontWeight: 400,
+          fontWeight: 800,
+          letterSpacing: '-0.02em',
         }}
       >
         { title }
       </Typography>
       { description && (
-        <Typography sx={{ m: 0, mb: 3, fontSize: '0.9rem', color: 'var(--cute-muted)' }}>
+        <Typography sx={{ m: 0, mb: 3, fontSize: '0.9rem', color: 'var(--graphite)' }}>
           { description }
         </Typography>
       ) }

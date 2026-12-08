@@ -11,6 +11,14 @@ html, body {
   min-height: 100vh;
 }
 
+body {
+  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
 /* Root 앱 컨테이너 설정 */
 #root {
   width: 100%;
@@ -20,132 +28,112 @@ html, body {
 }
 
 /**
- * 컬러 팔레트 디자인 시스템 (출처: 컬러 팔레트 디자인 시스템.md)
- * 컴포넌트에서는 sx 안에서 'var(--color-xxx)' 형태로 사용합니다.
+ * 모노톤 디자인 시스템 (출처: 권나영 포트폴리오 기획서 · 디자인 시스템)
+ * '종이 위의 잉크' — 메인 4색 + 포인트 1색(화면의 5% 이하: 마우스 오버, 현재 위치, 선택 상태)
+ * 컴포넌트에서는 sx 안에서 'var(--ink)' 형태로 사용합니다.
  */
 :root {
-  /* Primary Colors */
-  --color-primary: #FFC8EA;
-  --color-primary-light: #FFD8F0;
-  --color-primary-dark: #E8A5CC;
+  /* 메인 4색 */
+  --ink: #111111;
+  --paper: #F4F2EE;
+  --graphite: #6B6B6B;
+  --line: #D8D5CF;
+  /* 포인트 1색 */
+  --signal: #FF5FA2;
+  /* 파생: 마우스 오버 배경 등 아주 옅은 면 */
+  --paper-deep: #EBE8E2;
 
-  /* Secondary Colors */
-  --color-secondary: #977190;
-  --color-accent: #FF91C3;
+  /* 폰트 */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-display: 'Syne', var(--font-sans);
+  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* 한글 제목 (Pretendard 굵은 두께와 함께 사용) */
+  --font-heading: var(--font-sans);
 
-  /* Background Colors */
-  --color-bg-primary: #FFFFFF;
-  --color-bg-secondary: #FFD8F0;
+  /* 공통 */
+  --nav-height: 64px;
+  --content-max: 1280px;
 
-  /* Text Colors */
-  --color-text-primary: #000000;
-  --color-text-secondary: #666666;
-  --color-text-muted: #A8A8A8;
+  /* ───────── 이전 변수 → 모노톤 연결 (기존 컴포넌트가 자동으로 모노톤이 되도록) ───────── */
+  --color-primary: var(--ink);
+  --color-primary-light: var(--paper-deep);
+  --color-primary-dark: var(--ink);
+  --color-secondary: var(--ink);
+  --color-accent: var(--signal);
+  --color-bg-primary: var(--paper);
+  --color-bg-secondary: var(--paper-deep);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--graphite);
+  --color-text-muted: var(--graphite);
+  --color-button-primary: var(--ink);
+  --color-button-hover: #333333;
+  --color-link: var(--ink);
+  --color-link-hover: var(--ink);
+  --gradient-hero: var(--paper);
+  --color-border-default: var(--ink);
+  --color-border-inverse: var(--paper);
+  --color-border-track: var(--line);
+  --color-icon-muted: var(--graphite);
+  --color-pastel-lavender: var(--paper-deep);
+  --color-pastel-mint: var(--paper-deep);
+  --color-pastel-blue: var(--paper-deep);
+  --color-pastel-lime: var(--paper-deep);
+  --surface-pastel-lavender: var(--paper-deep);
+  --surface-pastel-mint: var(--paper-deep);
 
-  /* Interactive Colors */
-  --color-button-primary: #FF91C3;
-  --color-button-hover: #F772AF;
-  --color-link: #804862;
-  --color-link-hover: #5E3248;
+  --font-cute: var(--font-heading);
+  --cute-bg: var(--paper);
+  --cute-card: var(--paper);
+  --cute-soft: var(--paper-deep);
+  --cute-border: var(--line);
+  --cute-ink: var(--ink);
+  --cute-muted: var(--graphite);
+  --cute-accent: var(--ink);
+  --cute-accent-hover: #333333;
+  --cute-on-accent: var(--paper);
+  --cute-shadow: none;
 
-  /* Gradient */
-  --gradient-hero: linear-gradient(180deg, #FEC9EB 0%, #FFD8F0 100%);
-
-  /* Border */
-  --color-border-default: #000000;
-  --color-border-inverse: #FFFFFF;
-  --color-border-track: #CBABBF;
-
-  /* Icon */
-  --color-icon-muted: #65545F;
-
-  /* Pastel (카드, 태그 배경) */
-  --color-pastel-lavender: #E1DCFC;
-  --color-pastel-mint: #A9F7F3;
-  --color-pastel-blue: #A9B7D6;
-  --color-pastel-lime: #E9EFE3;
-
-  /* 프로젝트 적용 변수: 파스텔 섹션 배경 (다크모드에서는 bg-secondary 로 교체) */
-  --surface-pastel-lavender: var(--color-pastel-lavender);
-  --surface-pastel-mint: var(--color-pastel-mint);
-
-  /* 귀여운 테마 (Contact 섹션: 파스텔 + 둥근 모양) */
-  --font-cute: "Jua", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --cute-bg: linear-gradient(180deg, #FFF0F7 0%, #F4EFFF 100%);
-  --cute-card: #FFFFFF;
-  --cute-soft: #FFF5FA;
-  --cute-border: #FFD1E8;
-  --cute-ink: #4A3343;
-  --cute-muted: #A08896;
-  --cute-accent: #FF91C3;
-  --cute-accent-hover: #F772AF;
-  --cute-on-accent: #4A3343;
-  --cute-shadow: 0 8px 24px rgba(255, 145, 195, 0.18);
-
-  /* 파스텔 포인트 (방명록 말풍선 · 아이콘 배경) */
-  --note-pink: #FFE4F3;
-  --note-lavender: #E8E4FD;
-  --note-mint: #DDF8F6;
-  --note-lime: #EBF1E4;
-  --note-butter: #FFF4D9;
+  --note-pink: var(--paper-deep);
+  --note-lavender: var(--paper-deep);
+  --note-mint: var(--paper-deep);
+  --note-lime: var(--paper-deep);
+  --note-butter: var(--paper-deep);
 }
 
-/* 다크모드 (디자인 시스템 문서의 [파생] 값) */
+/* 다크모드: 잉크와 종이를 서로 바꿉니다 */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-primary: #FFC8EA;
-    --color-primary-light: #3A2A35;
-    --color-primary-dark: #FFD8F0;
-
-    --color-secondary: #C9A3C0;
-    --color-accent: #FF91C3;
-
-    --color-bg-primary: #1A1418;
-    --color-bg-secondary: #2A2128;
-
-    --color-text-primary: #F5EEF2;
-    --color-text-secondary: #C9B8C3;
-    --color-text-muted: #8E7F89;
-
-    --color-button-primary: #FF91C3;
-    --color-button-hover: #FFB0D5;
-    --color-link: #FFB3DA;
-    --color-link-hover: #FFD8F0;
-
-    --color-border-default: #F5EEF2;
-    --gradient-hero: linear-gradient(180deg, #3A2A35 0%, #1A1418 100%);
-
-    /* 파스텔 배경은 다크모드에서 너무 튀므로 bg-secondary 로 교체 */
-    --surface-pastel-lavender: var(--color-bg-secondary);
-    --surface-pastel-mint: var(--color-bg-secondary);
-
-    --cute-bg: linear-gradient(180deg, #2A1F27 0%, #1F1A2A 100%);
-    --cute-card: #2A2128;
-    --cute-soft: #332830;
-    --cute-border: #5A4052;
-    --cute-ink: #F5EEF2;
-    --cute-muted: #C9B8C3;
-    --cute-accent: #FF91C3;
-    --cute-accent-hover: #FFB0D5;
-    --cute-on-accent: #2A1F27;
-    --cute-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-
-    /* 다크모드에서는 같은 색 계열의 어두운 톤 */
-    --note-pink: #3A2A35;
-    --note-lavender: #2E2B40;
-    --note-mint: #22383A;
-    --note-lime: #2D3428;
-    --note-butter: #3A3426;
+    --ink: #F4F2EE;
+    --paper: #111111;
+    --graphite: #A3A3A3;
+    --line: #333333;
+    --paper-deep: #1C1C1C;
+    --color-button-hover: #DDDDDD;
+    --cute-accent-hover: #DDDDDD;
   }
+}
+
+/* 텍스트 선택 색 */
+::selection {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /* 링크 */
 a {
-  color: var(--color-link);
+  color: var(--ink);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--color-link-hover);
+  color: var(--ink);
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 키보드 포커스 표시 */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
 }

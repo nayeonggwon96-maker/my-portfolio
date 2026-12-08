@@ -14,7 +14,7 @@ const ProjectDetailPage = lazy(() => import('./pages/project-detail-page'));
 /** 페이지 코드를 내려받는 동안 보여줄 로딩 표시 */
 const pageFallback = (
   <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-    <CircularProgress aria-label="페이지 불러오는 중" sx={{ color: 'var(--cute-accent)' }} />
+    <CircularProgress aria-label="페이지 불러오는 중" sx={{ color: 'var(--ink)' }} />
   </Box>
 );
 
@@ -45,10 +45,10 @@ function App() {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'flex-start',
-          py: { xs: 2, md: 4 },
         }}
       >
-        <Container maxWidth="md" sx={{ py: 4 }}>
+        {/* 기획서: 최대 너비 1280px, 좌우 여백은 화면 크기에 따라 */}
+        <Container maxWidth={ false } sx={{ maxWidth: 'var(--content-max)', px: { xs: 2, sm: 3, md: 5 }, py: { xs: 2, md: 3 } }}>
           <Suspense fallback={ pageFallback }>
             <Routes>
               <Route path="/" element={ <HomePage /> } />
