@@ -3,7 +3,7 @@
  *
  * 화면 전체를 덮는 캔버스 하나에, 카드마다 그 카드의 화면 위치(viewport)만큼만 그립니다.
  * 카드 셰이더는 세 가지 상태를 표현합니다.
- * - 기본: 사진이 흑백 1비트 도트 매트릭스로 보입니다. (옛 모니터처럼 주사선 · 노이즈 · 가끔 줄 밀림)
+ * - 기본: 사진이 1비트 도트 매트릭스로 보입니다. (주사선 · 노이즈 · 가끔 줄 밀림, 색은 setPalette 로)
  * - 현상(progress 0 → 1): 위에서 아래로 칸마다 점이 자라며 색을 띠고, 선명한 사진으로 바뀝니다.
  * - 마우스 올림(hover 0 → 1): 가운데부터 모자이크로 바뀌며 조금 어두워지고 확대됩니다.
  */
@@ -28,8 +28,10 @@ uniform vec2 uResolution; // 캔버스 크기 (기기 px)
 uniform float uHoverActive;
 uniform float uPixelRatio;
 uniform float uSeed;
+uniform vec3 uFieldBg;  // 도트 사이 바탕색
+uniform vec3 uDotOff;   // 사진의 어두운 부분 도트 색
+uniform vec3 uDotOn;    // 사진의 밝은 부분 도트 색
 
-const vec3 INK = vec3(0.043, 0.043, 0.043);
 const vec3 WHITE = vec3(0.957, 0.949, 0.933);
 
 const float BAND = 0.36;   // 현상 경계 띠의 높이 (카드 높이 기준)
@@ -128,7 +130,7 @@ void main() {
     float lit = smoothstep(0.0, 0.05, L - bayer4(dotId) - 0.03);
     float dotAa = 0.75 / (pitch * dpr);
     float dotMask = 1.0 - smoothstep(0.4 - dotAa, 0.4 + dotAa, length((P - dotCenter) / pitch));
-    vec3 field = mix(INK, WHITE * mix(0.07, 0.86, lit), dotMask);
+    vec3 field = mix(uFieldBg, mix(uDotOff, uDotOn, lit), dotMask);
 
     // 현상: 칸에서 점이 자라나 색을 띠고, 칸을 채운 뒤 사진으로 선명해집니다.
     vec3 cellCol = photo(center);
@@ -168,7 +170,7 @@ function compileShader(gl, type, source) {
 /**
  * 렌더러를 만듭니다. WebGL 을 쓸 수 없으면 null 을 돌려줍니다. (그때는 일반 <img> 를 보여주면 됩니다)
  * @param {HTMLCanvasElement} canvas
- * @returns {{ setCard, removeCard, render, resize, destroy } | null}
+ * @returns {{ setCard, removeCard, setPalette, render, resize, destroy } | null}
  */
 export function createFeaturedWorkRenderer(canvas) {
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
@@ -187,7 +189,7 @@ export function createFeaturedWorkRenderer(canvas) {
   }
 
   const uniforms = {};
-  ['uImage', 'planeSize', 'imgSize', 'uTime', 'uProgress', 'uResolution', 'uHoverActive', 'uPixelRatio', 'uSeed'].forEach((name) => {
+  ['uImage', 'planeSize', 'imgSize', 'uTime', 'uProgress', 'uResolution', 'uHoverActive', 'uPixelRatio', 'uSeed', 'uFieldBg', 'uDotOff', 'uDotOn'].forEach((name) => {
     uniforms[name] = gl.getUniformLocation(program, name);
   });
 
@@ -202,6 +204,13 @@ export function createFeaturedWorkRenderer(canvas) {
   /** key → { element, texture, width, height, seed, isReady } */
   const cards = new Map();
   let pixelRatio = 1;
+  let palette = { fieldBg: [0.957, 0.949, 0.933], dotOff: [0.067, 0.067, 0.067], dotOn: [0.922, 0.910, 0.886] };
+
+  /**
+   * 도트 매트릭스 색을 정합니다. (각 값은 0~1 RGB 배열)
+   * @param {{ fieldBg: number[], dotOff: number[], dotOn: number[] }} nextPalette
+   */
+  const setPalette = (nextPalette) => { palette = nextPalette; };
 
   const resize = () => {
     const { width, height } = canvas.getBoundingClientRect();
@@ -280,6 +289,9 @@ export function createFeaturedWorkRenderer(canvas) {
     gl.uniform2f(uniforms.uResolution, canvas.width, canvas.height);
     gl.uniform1f(uniforms.uPixelRatio, pixelRatio);
     gl.uniform1i(uniforms.uImage, 0);
+    gl.uniform3fv(uniforms.uFieldBg, palette.fieldBg);
+    gl.uniform3fv(uniforms.uDotOff, palette.dotOff);
+    gl.uniform3fv(uniforms.uDotOn, palette.dotOn);
     gl.activeTexture(gl.TEXTURE0);
 
     cards.forEach((card, key) => {
@@ -314,5 +326,5 @@ export function createFeaturedWorkRenderer(canvas) {
   };
 
   resize();
-  return { setCard, removeCard, render, resize, destroy };
+  return { setCard, removeCard, setPalette, render, resize, destroy };
 }

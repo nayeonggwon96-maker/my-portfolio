@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Skeleton } from '@mui/material';
+import { Box, Skeleton, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
+import SectionHeader from '../../ui/section-header';
 import { useProjects } from '../../../hooks/use-projects';
 import { getThumbnailSrc } from '../../../utils/thumbnail';
 import { createFeaturedWorkRenderer } from './featured-work-gl';
 
 /** 화면 고정 + 가로 이동 + WebGL 효과를 켤 조건 (좁은 화면 · '동작 줄이기'에서는 세로 목록) */
 const PINNED_QUERY = '(min-width: 900px) and (prefers-reduced-motion: no-preference)';
-
-/** 섹션 색 — 사이트의 잉크 · 종이 색을 반대로 써서 어두운 섹션으로 */
-const SECTION_BG = '#111111';
-const SECTION_FG = '#F4F2EE';
 
 /**
  * 스크롤 타임라인 (전체 길이 2.9)
@@ -29,6 +26,13 @@ const TICK_COUNT = 29;
 const HOVER_IN = 0.4;
 const HOVER_OUT = 0.3;
 
+/**
+ * 세로형 카드 이미지 크기 — 고정된 한 화면(100vh) 안에 머리글 · 카드 글자 · 진행 막대와 함께 들어가도록
+ * 화면 높이에서 그만큼을 뺀 높이를 쓰고, 너비는 높이의 0.68배(세로형)입니다.
+ */
+const CARD_HEIGHT = 'clamp(320px, calc(100vh - 340px), 680px)';
+const CARD_WIDTH = `calc(${CARD_HEIGHT} * 0.68)`;
+
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 const phase = (time, [start, end]) => clamp01((time - start) / (end - start));
 const smoothstep = (edge0, edge1, value) => {
@@ -37,53 +41,78 @@ const smoothstep = (edge0, edge1, value) => {
 };
 const pad = (number) => String(number).padStart(2, '0');
 
-/** 카드 위아래 글자가 밝은 이미지 위에서도 읽히도록 깔아주는 그라데이션 */
-const legibilityGradient = {
-  content: '""',
-  position: 'absolute',
-  inset: 0,
-  pointerEvents: 'none',
-  background: 'linear-gradient(180deg, rgba(17,17,17,0.55) 0%, rgba(17,17,17,0) 18%, rgba(17,17,17,0) 82%, rgba(17,17,17,0.55) 100%)',
+/** 작은 모노 글자 */
+const monoSx = {
+  fontFamily: 'var(--font-mono)',
+  fontSize: '0.72rem',
+  letterSpacing: '0.06em',
+  textTransform: 'uppercase',
+  color: 'var(--graphite)',
 };
 
+/** '#F4F2EE' → [0.957, 0.949, 0.933] */
+function hexToRgb(hex) {
+  const value = hex.trim().replace('#', '');
+  const full = value.length === 3 ? value.split('').map((char) => char + char).join('') : value;
+  return [0, 2, 4].map((offset) => parseInt(full.slice(offset, offset + 2), 16) / 255);
+}
+
 /**
- * CardInfo 컴포넌트
- * 카드 위에 겹쳐지는 글자 — 위: 프로젝트 이름, 아래: 기간 · 분류
+ * 사이트 색 변수(--paper, --ink, --paper-deep)로 도트 매트릭스 색을 정합니다.
+ * 밝은 테마는 '종이 위에 잉크로 찍은 점', 어두운 테마는 '어두운 화면에 켜진 점'처럼 보입니다.
+ */
+function readPalette() {
+  const styles = getComputedStyle(document.documentElement);
+  const paper = hexToRgb(styles.getPropertyValue('--paper') || '#F4F2EE');
+  const ink = hexToRgb(styles.getPropertyValue('--ink') || '#111111');
+  const paperDeep = hexToRgb(styles.getPropertyValue('--paper-deep') || '#EBE8E2');
+  const isLightPaper = paper[0] * 0.299 + paper[1] * 0.587 + paper[2] * 0.114 > 0.5;
+
+  return isLightPaper
+    ? { fieldBg: paper, dotOff: ink, dotOn: paperDeep }
+    : { fieldBg: paper, dotOff: paperDeep, dotOn: ink.map((channel, index) => paper[index] + (channel - paper[index]) * 0.86) };
+}
+
+/**
+ * CardMeta 컴포넌트
+ * 카드 이미지 위의 한 줄 — 왼쪽: 순서, 오른쪽: 분류 · 기간
  *
  * Props:
  * @param {object} project - 프로젝트 데이터 [Required]
- * @param {boolean} isCompact - 모바일 크기 글자 [Optional, 기본값: false]
+ * @param {number} index - 순서 (0부터) [Required]
  *
  * Example usage:
- * <CardInfo project={ project } />
+ * <CardMeta project={ project } index={ 0 } />
  */
-function CardInfo({ project, isCompact = false }) {
+function CardMeta({ project, index }) {
   return (
-    <Box
-      sx={{
-        position: 'absolute',
-        top: isCompact ? 10 : 15,
-        bottom: isCompact ? 10 : 15,
-        left: 0,
-        right: 0,
-        zIndex: 2,
-        display: 'flex',
-        flexDirection: 'column-reverse',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        textAlign: 'center',
-        color: SECTION_FG,
-        letterSpacing: '-0.02em',
-      }}
-    >
-      <Box sx={{ fontFamily: 'var(--font-mono)', textTransform: 'uppercase', fontSize: isCompact ? 12 : 'max(11px, 0.75vw)', lineHeight: 1.1 }}>
-        { project.period }
-        <br />
-        { project.category }
-      </Box>
-      <Box component="h3" sx={{ m: 0, fontWeight: 600, fontSize: isCompact ? 14 : 'max(13px, 0.9vw)', lineHeight: 1.2 }}>
-        { project.title }
-      </Box>
+    <Box sx={{ ...monoSx, display: 'flex', justifyContent: 'space-between', gap: 2, mb: 1.5 }}>
+      <span>{ `(${pad(index + 1)})` }</span>
+      <span>{ [project.category, project.period].filter(Boolean).join(' · ') }</span>
+    </Box>
+  );
+}
+
+/**
+ * CardTitle 컴포넌트
+ * 카드 이미지 아래의 프로젝트 이름 + 화살표 (카드에 마우스를 올리면 화살표가 돌아갑니다)
+ *
+ * Props:
+ * @param {string} title - 프로젝트 이름 [Required]
+ *
+ * Example usage:
+ * <CardTitle title="PACE" />
+ */
+function CardTitle({ title }) {
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, mt: 1.5 }}>
+      <Typography
+        component="h3"
+        sx={{ m: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: { xs: '1.4rem', md: '1.6rem' }, lineHeight: 1.1, letterSpacing: '-0.03em', color: 'var(--ink)' }}
+      >
+        { title }
+      </Typography>
+      <ArrowOutwardRoundedIcon className="work-arrow" sx={{ flexShrink: 0, fontSize: 26, color: 'var(--ink)', transition: 'transform 300ms ease, color 200ms ease' }} />
     </Box>
   );
 }
@@ -103,16 +132,16 @@ function CardInfo({ project, isCompact = false }) {
  */
 function ScrollProcess({ rootRef, barRef, tickRefs }) {
   return (
-    <Box aria-hidden sx={{ position: 'absolute', bottom: 30, left: '50%', transform: 'translateX(-50%)', zIndex: 3 }}>
+    <Box aria-hidden sx={{ position: 'absolute', bottom: 28, left: '50%', transform: 'translateX(-50%)', zIndex: 3 }}>
       <Box ref={ rootRef } sx={{ position: 'relative', display: 'flex', width: 253, height: 16, transformOrigin: 'top left' }}>
-        <Box ref={ barRef } sx={{ position: 'relative', zIndex: 2, width: 0, height: 16, border: `1px solid ${SECTION_FG}`, boxSizing: 'border-box', bgcolor: SECTION_BG }} />
+        <Box ref={ barRef } sx={{ position: 'relative', zIndex: 2, width: 0, height: 16, border: '1px solid var(--ink)', boxSizing: 'border-box', bgcolor: 'var(--paper)' }} />
         { Array.from({ length: TICK_COUNT }, (_, index) => (
           <Box
             // 눈금은 순서가 바뀌지 않는 고정 목록입니다.
             // eslint-disable-next-line react/no-array-index-key
             key={ index }
             ref={ (element) => { tickRefs.current[index] = element; } }
-            sx={{ position: 'absolute', top: 0, left: index * 9, width: '1px', height: 16, bgcolor: SECTION_FG, zIndex: 1 }}
+            sx={{ position: 'absolute', top: 0, left: index * 9, width: '1px', height: 16, bgcolor: 'var(--ink)', zIndex: 1 }}
           />
         )) }
       </Box>
@@ -124,7 +153,8 @@ function ScrollProcess({ rootRef, barRef, tickRefs }) {
  * PinnedWorks 컴포넌트 (PC)
  * 섹션이 화면에 고정된 채로 스크롤하면
  * ① 도트 매트릭스였던 카드 이미지가 위에서부터 현상되고 ② 카드 줄이 왼쪽으로 이동하며
- * ③ 끝에서 진행 막대가 기울며 사라집니다. 카드에 마우스를 올리면 가운데부터 모자이크로 바뀝니다.
+ * ③ 끝에서 진행 막대가 기울며 사라집니다.
+ * 카드에 마우스를 올리면 이미지가 가운데부터 모자이크로 바뀌고, 정가운데에 PC 화면 캡처가 펼쳐집니다.
  *
  * Props:
  * @param {Array<object>} projects - 프로젝트 목록 [Required]
@@ -154,6 +184,12 @@ function PinnedWorks({ projects, isLoading }) {
 
     const renderer = createFeaturedWorkRenderer(canvas);
     const hoverValues = {};
+
+    // 시스템 다크모드가 바뀌면 도트 색도 따라 바꿉니다.
+    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyPalette = () => renderer?.setPalette(readPalette());
+    applyPalette();
+    colorScheme.addEventListener('change', applyPalette);
 
     projects.forEach((project, index) => {
       const key = String(project.id);
@@ -230,6 +266,7 @@ function PinnedWorks({ projects, isLoading }) {
       cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
       window.removeEventListener('resize', measure);
+      colorScheme.removeEventListener('change', applyPalette);
       renderer?.destroy();
       track.style.transform = '';
       setGlReadyKeys(new Set());
@@ -238,37 +275,42 @@ function PinnedWorks({ projects, isLoading }) {
 
   const setHover = (key, isHovered) => () => { hoverTargets.current[key] = isHovered; };
 
-  /** 세로형 카드 크기 */
-  const cardSize = { width: '50vh', height: '74vh', flex: '0 0 auto' };
+  const cardSize = { width: CARD_WIDTH, flex: '0 0 auto' };
 
   return (
     <Box
       component="section"
       id="works"
-      aria-labelledby="works-title"
+      aria-label="Selected works"
       ref={ sectionRef }
       sx={{
         position: 'relative',
-        // 화면 양 끝까지 꽉 차게 — 부모 Stack 이 margin 을 덮어쓰므로 left 로 옮깁니다.
+        // 카드 줄이 화면 양 끝까지 지나가도록 — 부모 Stack 이 margin 을 덮어쓰므로 left 로 옮깁니다.
         width: '100vw',
         left: 'calc(50% - 50vw)',
         height: sectionHeight ? `${sectionHeight}px` : '200vh',
-        bgcolor: SECTION_BG,
-        color: SECTION_FG,
       }}
     >
-      <Box sx={{ position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', display: 'flex', alignItems: 'center' }}>
+      <Box
+        sx={{
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          // 상단 메뉴 아래로 여백을 두고 시작합니다.
+          pt: 'calc(var(--nav-height) + 32px)',
+        }}
+      >
         <Box component="canvas" ref={ canvasRef } aria-hidden sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 1, pointerEvents: 'none' }} />
 
-        <Box sx={{ position: 'relative', width: '100%' }}>
-          <Box
-            component="h2"
-            id="works-title"
-            sx={{ position: 'absolute', top: -35, left: 30, m: 0, fontFamily: 'var(--font-mono)', fontWeight: 400, fontSize: 13, letterSpacing: '0.06em', textTransform: 'uppercase', zIndex: 3 }}
-          >
-            (04) Selected works
-          </Box>
+        {/* 다른 섹션과 같은 머리글 — '(04) — SELECTED WORKS' + 가로줄 */}
+        <Box sx={{ position: 'relative', zIndex: 3, width: '100%', maxWidth: 'var(--content-max)', mx: 'auto', px: 5, '& > div': { mb: 0 } }}>
+          <SectionHeader index="04" label="Selected works" />
+        </Box>
 
+        <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', pb: '56px' }}>
           <Box
             component="ol"
             ref={ trackRef }
@@ -278,19 +320,20 @@ function PinnedWorks({ projects, isLoading }) {
               m: 0,
               listStyle: 'none',
               display: 'flex',
+              alignItems: 'stretch',
               width: 'max-content',
-              gap: 'max(calc((100vw - 150vh - 60px) / 2), 24px)',
+              gap: 'max(3vw, 32px)',
               // 첫 카드가 화면 가운데에서 시작해 왼쪽으로 지나가도록
-              pl: 'calc(50vw - 25vh)',
-              pr: '30px',
+              pl: `calc(50vw - ${CARD_WIDTH} / 2)`,
+              pr: 5,
               willChange: 'transform',
             }}
           >
             { isLoading && [0, 1].map((key) => (
-              <li key={ key }><Skeleton variant="rectangular" sx={{ ...cardSize, bgcolor: 'rgba(244,242,238,0.08)' }} /></li>
+              <li key={ key }><Skeleton variant="rectangular" sx={{ ...cardSize, height: CARD_HEIGHT }} /></li>
             )) }
 
-            { projects.map((project) => {
+            { projects.map((project, index) => {
               const key = String(project.id);
               return (
                 <li key={ key }>
@@ -303,54 +346,57 @@ function PinnedWorks({ projects, isLoading }) {
                     onBlur={ setHover(key, false) }
                     sx={{
                       ...cardSize,
-                      position: 'relative',
                       display: 'block',
-                      color: SECTION_FG,
-                      '&::after': legibilityGradient,
-                      '&:hover': { color: SECTION_FG, textDecoration: 'none' },
+                      color: 'var(--ink)',
+                      '&:hover': { color: 'var(--ink)', textDecoration: 'none' },
+                      '&:hover .work-arrow': { color: 'var(--signal)', transform: 'rotate(45deg)' },
                       '&:hover .work-preview, &:focus-visible .work-preview': { transform: 'translate(-50%, -50%) scaleY(1)' },
                       '&:focus-visible': { outline: '2px solid var(--signal)', outlineOffset: 4 },
                     }}
                   >
-                    <Box ref={ (element) => { imageSlotRefs.current[key] = element; } } sx={{ position: 'absolute', inset: 0 }}>
+                    <CardMeta project={ project } index={ index } />
+
+                    {/* 이미지 자리 — WebGL 캔버스가 이 위치에 맞춰 그립니다 */}
+                    <Box ref={ (element) => { imageSlotRefs.current[key] = element; } } sx={{ position: 'relative', width: '100%', height: CARD_HEIGHT }}>
                       <Box
                         component="img"
                         src={ getThumbnailSrc(project.cover_url, 800) }
                         alt={ project.title }
                         sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: glReadyKeys.has(key) ? 0 : 1 }}
                       />
+                      {/* 마우스를 올리면 정가운데에 PC 화면 캡처가 위아래로 펼쳐집니다 */}
+                      <Box
+                        component="img"
+                        className="work-preview"
+                        src={ getThumbnailSrc(project.thumbnail_url, 600) }
+                        alt=""
+                        aria-hidden
+                        loading="lazy"
+                        sx={{
+                          position: 'absolute',
+                          top: '50%',
+                          left: '50%',
+                          zIndex: 3,
+                          width: 'min(70%, 340px)',
+                          aspectRatio: '4 / 3',
+                          objectFit: 'cover',
+                          display: 'block',
+                          boxShadow: '0 12px 32px rgba(0, 0, 0, 0.25)',
+                          transform: 'translate(-50%, -50%) scaleY(0)',
+                          transition: 'transform 300ms cubic-bezier(0.22, 0.8, 0.24, 1)',
+                          pointerEvents: 'none',
+                        }}
+                      />
                     </Box>
-                    {/* 마우스를 올리면 카드 정가운데에 PC 화면 캡처가 위아래로 펼쳐집니다 */}
-                    <Box
-                      component="img"
-                      className="work-preview"
-                      src={ getThumbnailSrc(project.thumbnail_url, 600) }
-                      alt=""
-                      aria-hidden
-                      loading="lazy"
-                      sx={{
-                        position: 'absolute',
-                        top: '50%',
-                        left: '50%',
-                        zIndex: 3,
-                        width: 'min(70%, 340px)',
-                        aspectRatio: '4 / 3',
-                        objectFit: 'cover',
-                        display: 'block',
-                        boxShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
-                        transform: 'translate(-50%, -50%) scaleY(0)',
-                        transition: 'transform 300ms cubic-bezier(0.22, 0.8, 0.24, 1)',
-                        pointerEvents: 'none',
-                      }}
-                    />
-                    <CardInfo project={ project } />
+
+                    <CardTitle title={ project.title } />
                   </Box>
                 </li>
               );
             }) }
 
             { !isLoading && projects.length > 0 && (
-              <li>
+              <li style={{ display: 'flex' }}>
                 <Box
                   component={ RouterLink }
                   to="/projects"
@@ -358,22 +404,23 @@ function PinnedWorks({ projects, isLoading }) {
                     ...cardSize,
                     display: 'flex',
                     flexDirection: 'column',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    gap: 2,
-                    border: '1px solid rgba(244,242,238,0.35)',
-                    color: SECTION_FG,
+                    justifyContent: 'space-between',
+                    p: 3,
+                    border: '1px solid var(--ink)',
+                    color: 'var(--ink)',
                     transition: 'background-color 250ms ease, color 250ms ease',
-                    '&:hover': { bgcolor: SECTION_FG, color: SECTION_BG, textDecoration: 'none' },
+                    '&:hover': { bgcolor: 'var(--ink)', color: 'var(--paper)', textDecoration: 'none' },
                     '&:hover svg': { transform: 'rotate(45deg)' },
                   }}
                 >
-                  <Box sx={{ fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                  <Box sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                     { `${pad(projects.length)} projects` }
                   </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2rem', letterSpacing: '-0.03em' }}>
-                    All works
-                    <ArrowOutwardRoundedIcon sx={{ fontSize: 32, transition: 'transform 300ms ease' }} />
+                  <Box>
+                    <ArrowOutwardRoundedIcon sx={{ fontSize: 48, transition: 'transform 300ms ease' }} />
+                    <Typography sx={{ mt: 1, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2rem', lineHeight: 1, letterSpacing: '-0.03em' }}>
+                      All works
+                    </Typography>
                   </Box>
                 </Box>
               </li>
@@ -389,7 +436,7 @@ function PinnedWorks({ projects, isLoading }) {
 
 /**
  * StackedWorks 컴포넌트 (모바일 · '동작 줄이기')
- * 어두운 배경 위에 가로형 썸네일 카드를 세로로 쌓아 보여줍니다.
+ * 가로형 썸네일 카드를 세로로 쌓아 보여줍니다.
  *
  * Props:
  * @param {Array<object>} projects - 프로젝트 목록 [Required]
@@ -400,28 +447,22 @@ function PinnedWorks({ projects, isLoading }) {
  */
 function StackedWorks({ projects, isLoading }) {
   return (
-    <Box
-      component="section"
-      id="works"
-      aria-labelledby="works-title"
-      sx={{ position: 'relative', width: '100vw', left: 'calc(50% - 50vw)', bgcolor: SECTION_BG, color: SECTION_FG, px: '14px', py: 6 }}
-    >
-      <Box component="h2" id="works-title" sx={{ m: 0, mb: 1.25, fontFamily: 'var(--font-mono)', fontWeight: 400, fontSize: 13, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-        (04) Selected works
-      </Box>
-      <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+    <Box component="section" id="works" aria-label="Selected works">
+      <SectionHeader index="04" label="Selected works" />
+      <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 5 }}>
         { isLoading && [0, 1].map((key) => (
-          <li key={ key }><Skeleton variant="rectangular" sx={{ width: '100%', aspectRatio: '4 / 3', bgcolor: 'rgba(244,242,238,0.08)' }} /></li>
+          <li key={ key }><Skeleton variant="rectangular" sx={{ width: '100%', aspectRatio: '4 / 3' }} /></li>
         )) }
-        { projects.map((project) => (
+        { projects.map((project, index) => (
           <li key={ project.id }>
             <Box
               component={ RouterLink }
               to={ `/projects/${project.id}` }
-              sx={{ position: 'relative', display: 'block', color: SECTION_FG, '&::after': legibilityGradient, '&:hover': { color: SECTION_FG } }}
+              sx={{ display: 'block', color: 'var(--ink)', '&:hover': { color: 'var(--ink)', textDecoration: 'none' } }}
             >
+              <CardMeta project={ project } index={ index } />
               <Box component="img" src={ getThumbnailSrc(project.thumbnail_url, 800) } alt={ project.title } loading="lazy" sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }} />
-              <CardInfo project={ project } isCompact />
+              <CardTitle title={ project.title } />
             </Box>
           </li>
         )) }
@@ -430,7 +471,7 @@ function StackedWorks({ projects, isLoading }) {
             <Box
               component={ RouterLink }
               to="/projects"
-              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2.5, borderBottom: '1px solid rgba(244,242,238,0.35)', color: SECTION_FG, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.4rem', '&:hover': { color: SECTION_FG } }}
+              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2.5, borderTop: '1px solid var(--ink)', borderBottom: '1px solid var(--ink)', color: 'var(--ink)', fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.4rem', '&:hover': { color: 'var(--ink)', textDecoration: 'none' } }}
             >
               All works
               <ArrowOutwardRoundedIcon />
