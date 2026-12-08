@@ -308,6 +308,7 @@ function PinnedWorks({ projects, isLoading }) {
                       color: SECTION_FG,
                       '&::after': legibilityGradient,
                       '&:hover': { color: SECTION_FG, textDecoration: 'none' },
+                      '&:hover .work-preview, &:focus-visible .work-preview': { transform: 'translate(-50%, -50%) scaleY(1)' },
                       '&:focus-visible': { outline: '2px solid var(--signal)', outlineOffset: 4 },
                     }}
                   >
@@ -319,6 +320,29 @@ function PinnedWorks({ projects, isLoading }) {
                         sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: glReadyKeys.has(key) ? 0 : 1 }}
                       />
                     </Box>
+                    {/* 마우스를 올리면 카드 정가운데에 PC 화면 캡처가 위아래로 펼쳐집니다 */}
+                    <Box
+                      component="img"
+                      className="work-preview"
+                      src={ getThumbnailSrc(project.thumbnail_url, 600) }
+                      alt=""
+                      aria-hidden
+                      loading="lazy"
+                      sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        zIndex: 3,
+                        width: 'min(70%, 340px)',
+                        aspectRatio: '4 / 3',
+                        objectFit: 'cover',
+                        display: 'block',
+                        boxShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
+                        transform: 'translate(-50%, -50%) scaleY(0)',
+                        transition: 'transform 300ms cubic-bezier(0.22, 0.8, 0.24, 1)',
+                        pointerEvents: 'none',
+                      }}
+                    />
                     <CardInfo project={ project } />
                   </Box>
                 </li>
