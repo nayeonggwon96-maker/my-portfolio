@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Box, Tooltip, Typography } from '@mui/material';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Box, Slider, Tooltip, Typography } from '@mui/material';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import SkillIcon from './skill-icon';
 import { SKILL_CATEGORIES } from './skills-data';
@@ -9,15 +9,19 @@ import { SKILL_CATEGORIES } from './skills-data';
  * 아이콘 + 기술명 + 숙련도 퍼센트 바를 보여주는 카드입니다.
  * 카드가 화면에 들어오면 퍼센트 바가 0% 에서 숙련도까지 차오릅니다. ('동작 줄이기' 설정이면 바로 채워짐)
  * 메인 스킬(isMain)에는 별 표시가 붙습니다.
+ * isEditing 이면 카드 아래에 슬라이더가 나타나 숙련도를 바로 바꿀 수 있습니다.
+ * memo 로 감싸서, 다른 카드의 숙련도를 바꿀 때는 이 카드가 다시 그려지지 않습니다.
  *
  * Props:
  * @param {object} skill - { id, icon, name, level, category, isMain } [Required]
  * @param {number} delay - 차오르기 시작을 늦출 시간(ms), 카드마다 조금씩 어긋나게 [Optional, 기본값: 0]
+ * @param {boolean} isEditing - 숙련도 슬라이더 표시 [Optional, 기본값: false]
+ * @param {(id: number, patch: object) => void} onUpdate - 숙련도 변경 [Optional]
  *
  * Example usage:
- * <SkillCard skill={ skillsData[0] } delay={ 60 } />
+ * <SkillCard skill={ skillsData[0] } delay={ 60 } isEditing onUpdate={ updateSkill } />
  */
-function SkillCard({ skill, delay = 0 }) {
+function SkillCard({ skill, delay = 0, isEditing = false, onUpdate }) {
   const cardRef = useRef(null);
   const [isFilled, setIsFilled] = useState(false);
   const category = SKILL_CATEGORIES[skill.category] ?? { label: skill.category, color: 'var(--ink)' };
@@ -91,13 +95,28 @@ function SkillCard({ skill, delay = 0 }) {
             bgcolor: category.color,
             transformOrigin: 'left',
             transform: `scaleX(${isFilled ? skill.level / 100 : 0})`,
-            transition: `transform 1100ms cubic-bezier(0.22, 0.8, 0.24, 1) ${delay}ms`,
+            // 슬라이더로 바꿀 때는 손을 바로 따라오도록 짧게
+            transition: isEditing ? 'transform 150ms ease' : `transform 1100ms cubic-bezier(0.22, 0.8, 0.24, 1) ${delay}ms`,
             '@media (prefers-reduced-motion: reduce)': { transition: 'none', transform: `scaleX(${skill.level / 100})` },
           }}
         />
       </Box>
+
+      { isEditing && onUpdate && (
+        <Slider
+          value={ skill.level }
+          onChange={ (_, value) => onUpdate(skill.id, { level: value }) }
+          min={ 0 }
+          max={ 100 }
+          step={ 5 }
+          size="small"
+          aria-label={ `${skill.name} 숙련도 수정` }
+          valueLabelDisplay="auto"
+          sx={{ mt: 1.5, color: category.color, '& .MuiSlider-valueLabel': { bgcolor: 'var(--ink)', color: 'var(--paper)' } }}
+        />
+      ) }
     </Box>
   );
 }
 
-export default SkillCard;
+export default memo(SkillCard);

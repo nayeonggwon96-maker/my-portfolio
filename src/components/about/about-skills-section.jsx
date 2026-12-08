@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { Box, Button, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import SectionHeader from '../ui/section-header';
 import SkillCard from './skill-card';
 import AddSkillDialog from './add-skill-dialog';
-import { SKILL_CATEGORIES, skillsData, sortByLevel } from './skills-data';
+import { SKILL_CATEGORIES, sortByLevel } from './skills-data';
+import { usePortfolio } from '../../hooks/use-portfolio';
 
 /**
  * AboutSkillsSection 컴포넌트
  * About Me 페이지의 스킬 섹션입니다.
  * - 위: 카테고리 색 안내 · 정렬(기본순 / 숙련도순) · '스킬 추가' 버튼
  * - 아래: 스킬 카드 그리드 (모바일 1열 · 태블릿 2열 · 데스크탑 3열)
- * 스킬 목록은 useState 로 들고 있어서 '스킬 추가'로 늘릴 수 있습니다. (새로고침하면 기본 목록으로 돌아갑니다)
+ * 스킬 목록은 PortfolioContext 에서 가져옵니다. '스킬 추가' · '숙련도 수정'으로 바꾸면 Home 탭의 상위 4개에도 바로 반영됩니다.
  *
  * Props:
  * @param {string} index - 섹션 번호 [Optional, 기본값: '03']
@@ -21,17 +23,14 @@ import { SKILL_CATEGORIES, skillsData, sortByLevel } from './skills-data';
  * <AboutSkillsSection />
  */
 function AboutSkillsSection({ index = '03' }) {
-  const [skills, setSkills] = useState(skillsData);
+  const { aboutMeData: { skills }, addSkill, updateSkill } = usePortfolio();
   const [sortMode, setSortMode] = useState('default');
+  const [isEditing, setIsEditing] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const visibleSkills = sortMode === 'level' ? sortByLevel(skills) : skills;
   // 실제로 쓰고 있는 카테고리만 색 안내에 보여줍니다.
   const usedCategories = Object.keys(SKILL_CATEGORIES).filter((category) => skills.some((skill) => skill.category === category));
-
-  const handleAdd = (newSkill) => {
-    setSkills((current) => [...current, { ...newSkill, id: Math.max(0, ...current.map((skill) => skill.id)) + 1 }]);
-  };
 
   return (
     <Box component="section" id="about-skills" aria-labelledby="about-skills-title">
@@ -69,6 +68,22 @@ function AboutSkillsSection({ index = '03' }) {
             <ToggleButton value="level">숙련도순</ToggleButton>
           </ToggleButtonGroup>
           <Button
+            onClick={ () => setIsEditing((current) => !current) }
+            startIcon={ <TuneRoundedIcon /> }
+            variant={ isEditing ? 'contained' : 'outlined' }
+            aria-pressed={ isEditing }
+            sx={{
+              borderColor: 'var(--ink)',
+              fontWeight: 700,
+              boxShadow: 'none',
+              ...(isEditing
+                ? { bgcolor: 'var(--ink)', color: 'var(--paper)', '&:hover': { bgcolor: 'var(--ink)', boxShadow: 'none' } }
+                : { color: 'var(--ink)', '&:hover': { borderColor: 'var(--ink)', bgcolor: 'var(--paper-deep)' } }),
+            }}
+          >
+            { isEditing ? '수정 완료' : '숙련도 수정' }
+          </Button>
+          <Button
             onClick={ () => setIsDialogOpen(true) }
             startIcon={ <AddRoundedIcon /> }
             variant="outlined"
@@ -91,14 +106,14 @@ function AboutSkillsSection({ index = '03' }) {
         }}
       >
         { visibleSkills.map((skill, order) => (
-          <SkillCard key={ skill.id } skill={ skill } delay={ (order % 3) * 80 } />
+          <SkillCard key={ skill.id } skill={ skill } delay={ (order % 3) * 80 } isEditing={ isEditing } onUpdate={ updateSkill } />
         )) }
       </Box>
 
       <AddSkillDialog
         isOpen={ isDialogOpen }
         onClose={ () => setIsDialogOpen(false) }
-        onAdd={ handleAdd }
+        onAdd={ addSkill }
         existingNames={ skills.map((skill) => skill.name) }
       />
     </Box>

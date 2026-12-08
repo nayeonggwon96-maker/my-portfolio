@@ -2,8 +2,8 @@ import { Box, Typography } from '@mui/material';
 import { PROFILE, VALUES } from '../hero/profile-data';
 import { SKILLS } from '../skills/skill-data';
 import { useProjects } from '../../../hooks/use-projects';
-import { aboutMeData } from '../../about/about-me-data';
 import AboutSplitIntro from './about-split-intro';
+import HomeAboutMe from './home-about-me';
 
 /** 작은 모노 레이블 글자 스타일 */
 const monoSx = {
@@ -25,9 +25,9 @@ function pad2(value) {
 
 /**
  * AboutSection 컴포넌트
- * ADCAPSULE 처럼 '갈라지는 ABOUT ME + 유리 카드 4장 → 큰 문장 → 핵심 가치 3개 → 타임라인' 순서로 보여줍니다.
+ * ADCAPSULE 처럼 '갈라지는 ABOUT ME + 유리 카드 4장 → About Me 요약 → 핵심 가치 3개 → 타임라인' 순서로 보여줍니다.
  * 숫자와 타임라인은 Supabase 의 실제 프로젝트 데이터로 계산하고,
- * 큰 문장 아래에는 about-me-data.js 에서 showInHome 이 true 인 섹션만 보여줍니다.
+ * About Me 요약(HomeAboutMe)은 PortfolioContext 의 Home 데이터라서 About 탭에서 고치면 바로 바뀝니다.
  * 관심사 · 성장 목표는 profile-data.js 에 내용을 채웠을 때만 나타납니다.
  *
  * Props: 없음
@@ -37,7 +37,6 @@ function pad2(value) {
  */
 function AboutSection() {
   const { projects } = useProjects();
-  const homeSections = aboutMeData.sections.filter((section) => section.showInHome);
   const shippedCount = projects.length;
   const periods = projects.map((project) => project.period).filter(Boolean).sort();
   const firstShipped = periods[0];
@@ -61,41 +60,8 @@ function AboutSection() {
       {/* 'ABOUT' · 'ME' 가 위아래로 갈라지며 카드가 펼쳐지는 시작 화면 */}
       <AboutSplitIntro cards={ cards } titleId="about-title" />
 
-      {/* 큰 문장 + Home 에도 보여주기로 한 About Me 섹션 */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '3fr 9fr' }, gap: { xs: 2, md: 4 }, mb: { xs: 8, md: 12 } }}>
-        <Typography sx={ monoSx }>Statement</Typography>
-        <Box>
-          <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.6rem', md: '2.3rem' }, lineHeight: 1.3, letterSpacing: '-0.03em' }}>
-            { PROFILE.statement }
-          </Typography>
-          {/* About Me 중 Home 에도 보여주기로 한 섹션 (showInHome: true) */}
-          { homeSections.length > 0 && (
-            <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', mt: { xs: 4, md: 6 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: { xs: 2, md: 3 } }}>
-              { homeSections.map((section, index) => (
-                <Box
-                  component="li"
-                  key={ section.id }
-                  sx={{
-                    p: { xs: 3, md: 4 },
-                    bgcolor: 'var(--paper-deep)',
-                    borderTop: '3px solid var(--ink)',
-                    transition: 'border-color 200ms ease',
-                    '&:hover': { borderColor: 'var(--signal)' },
-                  }}
-                >
-                  <Typography sx={ monoSx }>{ `(${pad2(index + 1)})` }</Typography>
-                  <Typography component="h3" sx={{ m: 0, mt: 1, fontWeight: 800, fontSize: { xs: '1.4rem', md: '1.6rem' }, lineHeight: 1.25, letterSpacing: '-0.03em', color: 'var(--ink)' }}>
-                    { section.title }
-                  </Typography>
-                  <Typography sx={{ mt: 2, fontSize: { xs: '1.05rem', md: '1.15rem' }, lineHeight: 1.8, color: 'var(--ink)' }}>
-                    { section.content }
-                  </Typography>
-                </Box>
-              )) }
-            </Box>
-          ) }
-        </Box>
-      </Box>
+      {/* 큰 문장 + About Me 요약 · 기본 정보 · 주요 스킬 (PortfolioContext 와 연동) */}
+      <HomeAboutMe statement={ PROFILE.statement } />
 
       {/* 핵심 가치 3가지 */}
       <Box

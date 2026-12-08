@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
+import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import { Link as RouterLink } from 'react-router-dom';
 import SectionHeader from '../../ui/section-header';
 import { LEVELS, SKILLS, findLevel, projectsForSkill } from './skill-data';
 import { useProjects } from '../../../hooks/use-projects';
+import { useHomeData } from '../../../hooks/use-portfolio';
+import TopSkillList from '../../about/top-skill-list';
+import { secondaryButtonSx } from '../../projects/project-button-styles';
 
 /** 영수증 줄이 하나씩 출력되는 간격(ms) */
 const PRINT_STEP = 120;
@@ -68,6 +72,7 @@ function useHasEntered(ref) {
  * - 화면에 들어오면 영수증 줄이 위에서부터 한 줄씩 출력되듯 나타납니다.
  * - 각 줄: (번호) 기술 이름 · 숙련도 단계 · 사용한 프로젝트 수 (DB tech_stack 에서 자동 집계)
  * - 프로젝트가 있는 줄을 누르면 Projects 가 그 기술로 필터됩니다.
+ * - 왼쪽 아래: About Me 숙련도 상위 4개 (PortfolioContext) + '전체 스킬 보기' 버튼
  *
  * Props:
  * @param {string} index - 섹션 번호 [Optional, 기본값: '03']
@@ -77,6 +82,7 @@ function useHasEntered(ref) {
  */
 function SkillSection({ index = '03' }) {
   const { projects } = useProjects();
+  const { skills: topSkills } = useHomeData();
   const receiptRef = useRef(null);
   const hasEntered = useHasEntered(receiptRef);
 
@@ -125,6 +131,26 @@ function SkillSection({ index = '03' }) {
                 <Box component="dd" sx={{ m: 0, fontSize: '0.9rem', color: 'rgba(244, 242, 238, 0.7)' }}>{ level.text }</Box>
               </Box>
             )) }
+          </Box>
+
+          {/* About Me 숙련도 상위 4개 — About 탭에서 숙련도를 바꾸면 순서도 바로 바뀝니다. */}
+          <Box sx={{ mt: { xs: 5, md: 6 } }}>
+            <Typography sx={{ ...receiptMonoSx, mb: 1.5, color: 'rgba(244, 242, 238, 0.7)' }}>Top 4 · About Me 숙련도 기준</Typography>
+            <TopSkillList skills={ topSkills } isInverse maxColumns={ 2 } ariaLabel="숙련도 상위 4개 스킬" />
+            <Button
+              component={ RouterLink }
+              to="/about"
+              endIcon={ <ArrowOutwardRoundedIcon /> }
+              sx={{
+                ...secondaryButtonSx,
+                mt: 2.5,
+                color: '#F4F2EE',
+                borderColor: '#F4F2EE',
+                '&:hover': { ...secondaryButtonSx['&:hover'], bgcolor: '#F4F2EE', color: '#111111' },
+              }}
+            >
+              전체 스킬 보기
+            </Button>
           </Box>
         </Box>
 

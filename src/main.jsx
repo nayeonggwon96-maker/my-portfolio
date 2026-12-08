@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import App from './App.jsx';
+import PortfolioProvider from './context/portfolio-provider';
 import theme from './theme.js';
 // 폰트: 한글 본문·제목(Pretendard) · 영문 디스플레이(Syne) · 강조 세리프(Instrument Serif) · 레이블(JetBrains Mono)
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
@@ -25,7 +26,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <HashRouter>
       <ThemeProvider theme={ theme }>
         <CssBaseline />
-        <App />
+        {/* About Me 데이터를 About 탭과 Home 탭이 함께 씁니다. */}
+        <PortfolioProvider>
+          <App />
+        </PortfolioProvider>
       </ThemeProvider>
     </HashRouter>
   </React.StrictMode>,
