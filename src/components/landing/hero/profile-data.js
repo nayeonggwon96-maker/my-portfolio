@@ -12,6 +12,11 @@ export const PROFILE = {
   role: 'Web Designer',
   /** Hero 임팩트 헤드라인 (두 줄, 두 번째 줄은 외곽선 글씨로 강조) */
   headline: ['I DESIGN', 'I BUILD'],
+  /**
+   * Hero 두 번째 줄 마지막 단어 자리에 번갈아 나타나는 단어 (첫 단어는 headline 두 번째 줄의 마지막 단어와 같게)
+   * 하나만 두면 바뀌지 않습니다.
+   */
+  rotatingWords: ['BUILD', 'CODE', 'SHIP'],
   /** Hero 한 줄 소개 */
   tagline: '보이는 것부터 작동하는 것까지, 디자인한 화면을 직접 코드로 완성하는 웹디자이너예요.',
   /** Hero 아래에 흐르는 키워드 */

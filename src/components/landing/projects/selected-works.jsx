@@ -10,7 +10,7 @@ import { useHorizontalScroll } from '../../../hooks/use-horizontal-scroll';
  * 카드 너비 — 모바일은 화면의 80%, PC 는 크게(화면의 46%) 보여주되
  * 고정된 화면(100vh) 안에 제목 · 진행 막대와 함께 들어가도록 높이 기준으로도 제한합니다. (썸네일 4:3)
  */
-const CARD_WIDTH = { xs: '80vw', sm: '60vw', md: 'min(46vw, calc((100vh - 400px) * 4 / 3), 720px)' };
+const CARD_WIDTH = { xs: '80vw', sm: '60vw', md: 'min(46vw, calc((100vh - 500px) * 4 / 3), 720px)' };
 
 /** 숫자를 '01' 처럼 두 자리로 */
 const pad = (number) => String(number).padStart(2, '0');
@@ -177,9 +177,10 @@ function SelectedWorks() {
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
+          justifyContent: isEnabled ? 'flex-start' : 'center',
           gap: { xs: 3, md: 5 },
-          pt: isEnabled ? 10 : 0,
+          // 상단 메뉴(약 64px) 아래로 56px 여백을 둡니다.
+          pt: isEnabled ? 'calc(64px + 56px)' : 0,
           pb: isEnabled ? 4 : 0,
         }}
       >

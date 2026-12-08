@@ -105,6 +105,80 @@ export function SeoulClock() {
   return <span>{ `SEOUL ${time} KST` }</span>;
 }
 
+/** 단어가 위로 빠지고(out) 아래에서 새 단어가 올라오는(in) 시간(ms) */
+const WORD_SWAP_DURATION = 500;
+/** 단어가 바뀌는 간격(ms) */
+const WORD_SWAP_INTERVAL = 2300;
+
+const wordRiseIn = keyframes`
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+`;
+
+/**
+ * RotatingWord 컴포넌트
+ * 몇 초마다 단어가 위로 사라지고 아래에서 다음 단어가 올라옵니다. (부모가 overflow: hidden 이어야 깔끔합니다)
+ * '동작 줄이기' 설정이면 첫 단어에 멈춰 있습니다.
+ *
+ * Props:
+ * @param {string[]} words - 번갈아 보여줄 단어 [Required]
+ * @param {number} startDelay - 처음 바뀌기 시작할 때까지 기다릴 시간(ms) [Optional, 기본값: 0]
+ *
+ * Example usage:
+ * <RotatingWord words={ ['BUILD', 'CODE', 'SHIP'] } startDelay={ 1200 } />
+ */
+export function RotatingWord({ words, startDelay = 0 }) {
+  // 몇 번 바뀌었는지 — 단어 순서(index)는 다시 0 으로 돌아오므로 따로 셉니다.
+  const [swapCount, setSwapCount] = useState(0);
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (words.length < 2 || prefersReducedMotion) return undefined;
+
+    let intervalId = 0;
+    let swapTimer = 0;
+    const swap = () => {
+      setIsLeaving(true);
+      swapTimer = window.setTimeout(() => {
+        setSwapCount((count) => count + 1);
+        setIsLeaving(false);
+      }, WORD_SWAP_DURATION);
+    };
+    const startTimer = window.setTimeout(() => {
+      intervalId = window.setInterval(swap, WORD_SWAP_INTERVAL);
+    }, startDelay);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(swapTimer);
+      window.clearInterval(intervalId);
+    };
+  }, [words, startDelay]);
+
+  const index = swapCount % words.length;
+
+  return (
+    <Box
+      // 단어가 바뀔 때마다 새로 그려서 올라오는 애니메이션을 다시 재생합니다. (첫 단어는 헤드라인과 함께 등장하므로 생략)
+      key={ swapCount }
+      component="span"
+      sx={{
+        display: 'inline-block',
+        animation: swapCount === 0 ? 'none' : `${wordRiseIn} ${WORD_SWAP_DURATION}ms cubic-bezier(0.22, 0.8, 0.24, 1) both`,
+        ...(isLeaving && {
+          animation: 'none',
+          transform: 'translateY(-100%)',
+          opacity: 0,
+          transition: `transform ${WORD_SWAP_DURATION}ms cubic-bezier(0.55, 0, 0.75, 0.2), opacity ${WORD_SWAP_DURATION}ms ease-in`,
+        }),
+      }}
+    >
+      { words[index] }
+    </Box>
+  );
+}
+
 /** 키워드 띠가 왼쪽으로 끝없이 흐르는 효과 (같은 목록을 두 번 이어 붙여 절반만큼 이동) */
 const marquee = keyframes`
   from { transform: translateX(0); }

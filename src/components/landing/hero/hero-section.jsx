@@ -4,7 +4,8 @@ import { keyframes } from '@emotion/react';
 import { Link as RouterLink } from 'react-router-dom';
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import { primaryButtonSx, secondaryButtonSx } from '../../projects/project-button-styles';
-import { IntroLoader, KeywordMarquee, SeoulClock } from './hero-parts';
+import { IntroLoader, KeywordMarquee, RotatingWord, SeoulClock } from './hero-parts';
+import HeroRevealCanvas from './hero-reveal-canvas';
 import { INTRO_TOTAL, shouldPlayIntro } from './intro-timing';
 import { PROFILE } from './profile-data';
 
@@ -45,6 +46,8 @@ function scrollToContact() {
  * - 윗줄: (01) 섹션 번호 · 서울 현재 시각
  * - 가운데: 'I DESIGN. / I BUILD.' (두 번째 줄은 외곽선 글씨)
  * - 아랫줄: 이름 · 한 줄 소개 · 버튼 → 흐르는 키워드 띠
+ * - 인터랙션: 마우스가 지나간 자리가 물감처럼 번지며 색이 반전되고(HeroRevealCanvas),
+ *   두 번째 줄 마지막 단어가 몇 초마다 바뀝니다(RotatingWord).
  *
  * Props: 없음 (문구는 profile-data.js 의 PROFILE 에서 수정)
  *
@@ -63,6 +66,9 @@ function HeroSection() {
   });
 
   const [firstLine, secondLine] = PROFILE.headline;
+  // 두 번째 줄을 '앞부분 + 바뀌는 단어'로 나눕니다. (예: 'I ' + BUILD/CODE/SHIP)
+  const secondLinePrefix = secondLine.slice(0, secondLine.lastIndexOf(' ') + 1);
+  const rotatingWords = PROFILE.rotatingWords?.length ? PROFILE.rotatingWords : [secondLine.slice(secondLinePrefix.length)];
 
   return (
     <Box
@@ -75,9 +81,11 @@ function HeroSection() {
         justifyContent: 'space-between',
         gap: { xs: 5, md: 4 },
         pt: { xs: 1, md: 2 },
+        position: 'relative',
       }}
     >
       { isIntroPlaying && <IntroLoader onDone={ handleIntroDone } /> }
+      <HeroRevealCanvas />
 
       {/* 윗줄 */}
       <Stack direction="row" sx={{ justifyContent: 'space-between', ...monoSx, ...enterSx(300) }}>
@@ -117,7 +125,12 @@ function HeroSection() {
                 }),
               }}
             >
-              { line }
+              { index === 1 ? (
+                <>
+                  { secondLinePrefix }
+                  <RotatingWord words={ rotatingWords } startDelay={ baseDelay + 1200 } />
+                </>
+              ) : line }
               <Box component="span" sx={{ color: index === 1 ? 'var(--signal)' : 'inherit', WebkitTextStroke: 0 }}>.</Box>
             </Box>
           </Box>
