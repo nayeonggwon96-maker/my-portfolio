@@ -3,6 +3,7 @@ import SectionHeader from '../../ui/section-header';
 import { PROFILE, VALUES } from '../hero/profile-data';
 import { SKILLS } from '../skills/skill-data';
 import { useProjects } from '../../../hooks/use-projects';
+import { aboutMeData } from '../../about/about-me-data';
 
 /** 작은 모노 레이블 글자 스타일 */
 const monoSx = {
@@ -26,7 +27,8 @@ function pad2(value) {
  * AboutSection 컴포넌트
  * ADCAPSULE 처럼 '큰 숫자 헤드라인 → 큰 문장 → 숫자 요약 → 핵심 가치 3개 → 타임라인' 순서로 보여줍니다.
  * 숫자와 타임라인은 Supabase 의 실제 프로젝트 데이터로 계산하고,
- * 시작 스토리 · 관심사 · 성장 목표는 profile-data.js 에 내용을 채웠을 때만 나타납니다.
+ * 큰 문장 아래에는 about-me-data.js 에서 showInHome 이 true 인 섹션만 보여줍니다.
+ * 관심사 · 성장 목표는 profile-data.js 에 내용을 채웠을 때만 나타납니다.
  *
  * Props:
  * @param {string} titleComponent - 큰 제목 태그 (About 페이지에서는 'h1') [Optional, 기본값: 'h2']
@@ -36,6 +38,7 @@ function pad2(value) {
  */
 function AboutSection({ titleComponent = 'h2' }) {
   const { projects } = useProjects();
+  const homeSections = aboutMeData.sections.filter((section) => section.showInHome);
   const shippedCount = projects.length;
   const periods = projects.map((project) => project.period).filter(Boolean).sort();
   const firstShipped = periods[0];
@@ -78,12 +81,16 @@ function AboutSection({ titleComponent = 'h2' }) {
           <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.6rem', md: '2.3rem' }, lineHeight: 1.3, letterSpacing: '-0.03em' }}>
             { PROFILE.statement }
           </Typography>
-          { PROFILE.story.length > 0 && (
-            <Box sx={{ mt: 3, display: 'grid', gap: 1.5 }}>
-              { PROFILE.story.map((sentence) => (
-                <Typography key={ sentence } sx={{ fontSize: '1.05rem', lineHeight: 1.8, color: 'var(--graphite)' }}>
-                  { sentence }
-                </Typography>
+          {/* About Me 중 Home 에도 보여주기로 한 섹션 (showInHome: true) */}
+          { homeSections.length > 0 && (
+            <Box sx={{ mt: { xs: 4, md: 5 }, display: 'grid', gap: 3 }}>
+              { homeSections.map((section) => (
+                <Box key={ section.id }>
+                  <Typography component="h3" sx={{ ...monoSx, m: 0 }}>{ section.title }</Typography>
+                  <Typography sx={{ mt: 1, fontSize: '1.05rem', lineHeight: 1.8, color: 'var(--ink)' }}>
+                    { section.content }
+                  </Typography>
+                </Box>
               )) }
             </Box>
           ) }
