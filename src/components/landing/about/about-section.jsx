@@ -1,9 +1,9 @@
 import { Box, Typography } from '@mui/material';
-import SectionHeader from '../../ui/section-header';
 import { PROFILE, VALUES } from '../hero/profile-data';
 import { SKILLS } from '../skills/skill-data';
 import { useProjects } from '../../../hooks/use-projects';
 import { aboutMeData } from '../../about/about-me-data';
+import AboutSplitIntro from './about-split-intro';
 
 /** 작은 모노 레이블 글자 스타일 */
 const monoSx = {
@@ -25,18 +25,17 @@ function pad2(value) {
 
 /**
  * AboutSection 컴포넌트
- * ADCAPSULE 처럼 '큰 숫자 헤드라인 → 큰 문장 → 숫자 요약 → 핵심 가치 3개 → 타임라인' 순서로 보여줍니다.
+ * ADCAPSULE 처럼 '갈라지는 ABOUT ME + 유리 카드 4장 → 큰 문장 → 핵심 가치 3개 → 타임라인' 순서로 보여줍니다.
  * 숫자와 타임라인은 Supabase 의 실제 프로젝트 데이터로 계산하고,
  * 큰 문장 아래에는 about-me-data.js 에서 showInHome 이 true 인 섹션만 보여줍니다.
  * 관심사 · 성장 목표는 profile-data.js 에 내용을 채웠을 때만 나타납니다.
  *
- * Props:
- * @param {string} titleComponent - 큰 제목 태그 (About 페이지에서는 'h1') [Optional, 기본값: 'h2']
+ * Props: 없음
  *
  * Example usage:
  * <AboutSection />
  */
-function AboutSection({ titleComponent = 'h2' }) {
+function AboutSection() {
   const { projects } = useProjects();
   const homeSections = aboutMeData.sections.filter((section) => section.showInHome);
   const shippedCount = projects.length;
@@ -49,41 +48,29 @@ function AboutSection({ titleComponent = 'h2' }) {
     .sort((a, b) => a.period.localeCompare(b.period))
     .map((project) => ({ id: project.id, date: project.period, text: `${project.title} 배포` }));
 
-  const stats = [
-    { id: 'shipped', label: '배포한 서비스', value: pad2(shippedCount) },
-    { id: 'skills', label: '주력 기술', value: pad2(SKILLS.length) },
-    { id: 'since', label: '첫 배포', value: firstShipped ?? '—' },
+  // 시작 화면(AboutSplitIntro)의 유리 카드 4장
+  const cards = [
+    { id: 'shipped', title: 'Shipped', value: pad2(shippedCount), unit: 'Services', text: '직접 디자인하고 배포한 서비스 수' },
+    { id: 'skills', title: 'Main skills', value: pad2(SKILLS.length), unit: 'Skills', text: '실제 프로젝트에 쓰는 주력 기술' },
+    { id: 'since', title: 'First ship', value: firstShipped ?? '—', unit: 'Since', text: '처음으로 서비스를 배포한 달' },
+    { id: 'values', title: 'Core values', value: pad2(VALUES.length), unit: 'Values', text: VALUES.map((value) => value.title).join(' · ') },
   ];
 
   return (
     <Box component="section" id="about" aria-labelledby="about-title">
-      <SectionHeader
-        index="02"
-        label="About"
-        id="about-title"
-        titleComponent={ titleComponent }
-        title={ (
-          <>
-            { `${pad2(shippedCount)} SERVICES ` }
-            <Box component="span" sx={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400, letterSpacing: '-0.01em' }}>
-              shipped,
-            </Box>
-            <br />
-            01 MINDSET
-            <Box component="span" sx={{ color: 'var(--signal)' }}>.</Box>
-          </>
-        ) }
-      />
+      {/* 'ABOUT' · 'ME' 가 위아래로 갈라지며 카드가 펼쳐지는 시작 화면 */}
+      <AboutSplitIntro cards={ cards } titleId="about-title" />
 
-      {/* 큰 문장 + 숫자 요약 */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '7fr 5fr' }, gap: { xs: 4, md: 8 }, mb: { xs: 8, md: 12 } }}>
+      {/* 큰 문장 + Home 에도 보여주기로 한 About Me 섹션 */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '3fr 9fr' }, gap: { xs: 2, md: 4 }, mb: { xs: 8, md: 12 } }}>
+        <Typography sx={ monoSx }>Statement</Typography>
         <Box>
           <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.6rem', md: '2.3rem' }, lineHeight: 1.3, letterSpacing: '-0.03em' }}>
             { PROFILE.statement }
           </Typography>
           {/* About Me 중 Home 에도 보여주기로 한 섹션 (showInHome: true) */}
           { homeSections.length > 0 && (
-            <Box sx={{ mt: { xs: 4, md: 5 }, display: 'grid', gap: 3 }}>
+            <Box sx={{ mt: { xs: 4, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: { xs: 3, md: 4 } }}>
               { homeSections.map((section) => (
                 <Box key={ section.id }>
                   <Typography component="h3" sx={{ ...monoSx, m: 0 }}>{ section.title }</Typography>
@@ -94,20 +81,6 @@ function AboutSection({ titleComponent = 'h2' }) {
               )) }
             </Box>
           ) }
-        </Box>
-
-        <Box component="dl" sx={{ m: 0, borderTop: '1px solid var(--ink)' }}>
-          { stats.map((stat) => (
-            <Box
-              key={ stat.id }
-              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', py: 2, borderBottom: '1px solid var(--line)' }}
-            >
-              <Box component="dt" sx={ monoSx }>{ stat.label }</Box>
-              <Box component="dd" sx={{ m: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: { xs: '1.8rem', md: '2.4rem' }, lineHeight: 1 }}>
-                { stat.value }
-              </Box>
-            </Box>
-          )) }
         </Box>
       </Box>
 
