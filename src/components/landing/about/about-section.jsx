@@ -70,11 +70,24 @@ function AboutSection() {
           </Typography>
           {/* About Me 중 Home 에도 보여주기로 한 섹션 (showInHome: true) */}
           { homeSections.length > 0 && (
-            <Box sx={{ mt: { xs: 4, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: { xs: 3, md: 4 } }}>
-              { homeSections.map((section) => (
-                <Box key={ section.id }>
-                  <Typography component="h3" sx={{ ...monoSx, m: 0 }}>{ section.title }</Typography>
-                  <Typography sx={{ mt: 1, fontSize: '1.05rem', lineHeight: 1.8, color: 'var(--ink)' }}>
+            <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', mt: { xs: 4, md: 6 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: { xs: 2, md: 3 } }}>
+              { homeSections.map((section, index) => (
+                <Box
+                  component="li"
+                  key={ section.id }
+                  sx={{
+                    p: { xs: 3, md: 4 },
+                    bgcolor: 'var(--paper-deep)',
+                    borderTop: '3px solid var(--ink)',
+                    transition: 'border-color 200ms ease',
+                    '&:hover': { borderColor: 'var(--signal)' },
+                  }}
+                >
+                  <Typography sx={ monoSx }>{ `(${pad2(index + 1)})` }</Typography>
+                  <Typography component="h3" sx={{ m: 0, mt: 1, fontWeight: 800, fontSize: { xs: '1.4rem', md: '1.6rem' }, lineHeight: 1.25, letterSpacing: '-0.03em', color: 'var(--ink)' }}>
+                    { section.title }
+                  </Typography>
+                  <Typography sx={{ mt: 2, fontSize: { xs: '1.05rem', md: '1.15rem' }, lineHeight: 1.8, color: 'var(--ink)' }}>
                     { section.content }
                   </Typography>
                 </Box>
