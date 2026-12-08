@@ -14,7 +14,8 @@ import { usePortfolio } from '../../hooks/use-portfolio';
  * About Me 페이지의 스킬 섹션입니다.
  * - 위: 카테고리 색 안내 · 정렬(기본순 / 숙련도순) · '스킬 추가' 버튼
  * - 아래: 스킬 카드 그리드 (모바일 1열 · 태블릿 2열 · 데스크탑 3열)
- * 스킬 목록은 PortfolioContext 에서 가져옵니다. '스킬 추가' · '숙련도 수정'으로 바꾸면 Home 탭의 상위 4개에도 바로 반영됩니다.
+ * 스킬 목록은 PortfolioContext(Supabase)에서 가져옵니다. 관리자로 로그인하면 '숙련도 수정' · '스킬 추가' 버튼이 보이고,
+ * 바꾼 내용은 Home 탭의 상위 4개와 모든 방문자에게 반영됩니다.
  *
  * Props:
  * @param {string} index - 섹션 번호 [Optional, 기본값: '03']
@@ -23,7 +24,7 @@ import { usePortfolio } from '../../hooks/use-portfolio';
  * <AboutSkillsSection />
  */
 function AboutSkillsSection({ index = '03' }) {
-  const { aboutMeData: { skills }, addSkill, updateSkill } = usePortfolio();
+  const { aboutMeData: { skills }, isAdmin, addSkill, updateSkill } = usePortfolio();
   const [sortMode, setSortMode] = useState('default');
   const [isEditing, setIsEditing] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -67,6 +68,8 @@ function AboutSkillsSection({ index = '03' }) {
             <ToggleButton value="default">기본순</ToggleButton>
             <ToggleButton value="level">숙련도순</ToggleButton>
           </ToggleButtonGroup>
+          { isAdmin && (
+          <>
           <Button
             onClick={ () => setIsEditing((current) => !current) }
             startIcon={ <TuneRoundedIcon /> }
@@ -91,6 +94,8 @@ function AboutSkillsSection({ index = '03' }) {
           >
             스킬 추가
           </Button>
+          </>
+          ) }
         </Box>
       </Box>
 
@@ -106,7 +111,7 @@ function AboutSkillsSection({ index = '03' }) {
         }}
       >
         { visibleSkills.map((skill, order) => (
-          <SkillCard key={ skill.id } skill={ skill } delay={ (order % 3) * 80 } isEditing={ isEditing } onUpdate={ updateSkill } />
+          <SkillCard key={ skill.id } skill={ skill } delay={ (order % 3) * 80 } isEditing={ isAdmin && isEditing } onUpdate={ updateSkill } />
         )) }
       </Box>
 

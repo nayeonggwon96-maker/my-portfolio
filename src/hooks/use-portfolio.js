@@ -14,8 +14,9 @@ function useRequiredContext(context, name) {
 
 /**
  * About Me 원본 데이터 + 수정 함수 (About 탭용)
- * @returns {{ aboutMeData: object, isEdited: boolean, getHomeData: () => object, setAboutMeData: Function,
- *   updateSection: Function, updateSkill: Function, addSkill: Function, resetAboutMe: Function }}
+ * @returns {{ aboutMeData: object, user: object|null, isAdmin: boolean, saveStatus: string, saveError: string,
+ *   getHomeData: () => object, setAboutMeData: Function, updateSection: Function, updateSkill: Function,
+ *   addSkill: Function, resetAboutMe: Function, retrySave: Function, signIn: Function, signOut: Function }}
  *
  * Example usage:
  * const { aboutMeData, updateSection } = usePortfolio();

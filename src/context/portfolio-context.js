@@ -19,7 +19,7 @@ export const HOME_SKILL_COUNT = 4;
 /** Home 요약 글자 수 */
 export const SUMMARY_LENGTH = 100;
 
-/** 처음 데이터 (about-me-data.js + skills-data.js) */
+/** 처음 데이터 (about-me-data.js + skills-data.js) — Supabase 에서 받기 전 · '처음 내용으로 되돌리기'에 사용 */
 export const initialAboutMeData = {
   basicInfo: aboutMeData.basicInfo,
   sections: aboutMeData.sections,
