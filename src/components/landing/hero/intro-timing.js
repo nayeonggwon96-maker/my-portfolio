@@ -4,10 +4,10 @@
 
 /** 첫 방문 로딩 화면을 이미 봤는지 기억하는 키 */
 export const INTRO_SEEN_KEY = 'portfolio-intro-seen';
-/** 숫자가 0 → 100 으로 올라가는 시간(ms). 기획서 기준 1.2초 이내 */
-export const COUNT_DURATION = 1000;
+/** 숫자가 0 → 100 으로 올라가는 시간(ms). 기다림이 길지 않도록 짧게 */
+export const COUNT_DURATION = 600;
 /** 100% 뒤 화면이 위로 걷히는 시간(ms) */
-export const LIFT_DURATION = 700;
+export const LIFT_DURATION = 500;
 
 /**
  * 이번 방문에서 로딩 화면을 보여줄지 정합니다.

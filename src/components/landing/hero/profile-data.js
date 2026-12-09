@@ -20,7 +20,11 @@ export const PROFILE = {
   /** Hero 한 줄 소개 */
   tagline: '보이는 것부터 작동하는 것까지, 디자인한 화면을 직접 코드로 완성하는 웹디자이너예요.',
   /** Hero 아래에 흐르는 키워드 */
-  keywords: ['Web Design', 'UI Design', 'Interaction', 'Design System', 'Typography', 'React', 'Responsive'],
+  keywords: ['Web Design', 'UI Design', 'Interaction', 'Design System', 'Typography', 'React', 'Supabase', 'Responsive'],
+  /** Hero 증거 줄에 보여줄 실제 사용 기술 */
+  stack: ['React', 'Supabase', 'MUI', 'Figma'],
+  /** ✏️ 이력서 PDF 주소 (public 폴더에 resume.pdf 를 넣고 'resume.pdf' 로 적으면 Hero 에 '이력서' 버튼이 생깁니다) */
+  resume: '',
 
   /** ✏️ 취미 · 관심사 (예: ['전시 보기', '폰트 수집', '러닝']) */
   interests: [],

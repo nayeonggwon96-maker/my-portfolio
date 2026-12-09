@@ -8,6 +8,7 @@ import { stretchUpSx } from '../../../utils/stretch-text';
 /**
  * IntroLoader 컴포넌트
  * 첫 방문 때 잉크색 화면에서 0% → 100% 숫자가 올라간 뒤 화면이 위로 걷히며 사이트가 나타납니다.
+ * 기다리기 싫은 방문자는 화면을 누르거나 아무 키나 눌러 바로 건너뛸 수 있습니다.
  *
  * Props:
  * @param {() => void} onDone - 로딩 화면이 사라진 뒤 호출 [Optional]
@@ -22,27 +23,38 @@ export function IntroLoader({ onDone }) {
   useEffect(() => {
     let frameId = 0;
     let liftTimer = 0;
+    let hasLifted = false;
     const startTime = performance.now();
+
+    // 100% 가 되거나 방문자가 건너뛰면 화면을 걷어 올립니다. (한 번만)
+    const lift = () => {
+      if (hasLifted) return;
+      hasLifted = true;
+      cancelAnimationFrame(frameId);
+      setPercent(100);
+      setIsLifting(true);
+      liftTimer = window.setTimeout(() => {
+        try { window.localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch { /* 저장 실패는 무시 */ }
+        onDone?.();
+      }, LIFT_DURATION);
+    };
 
     const tick = (now) => {
       const progress = Math.min((now - startTime) / COUNT_DURATION, 1);
       // 처음엔 빠르고 끝에서 천천히 (easeOutCubic)
       setPercent(Math.round((1 - (1 - progress) ** 3) * 100));
-      if (progress < 1) {
-        frameId = requestAnimationFrame(tick);
-      } else {
-        setIsLifting(true);
-        liftTimer = window.setTimeout(() => {
-          try { window.localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch { /* 저장 실패는 무시 */ }
-          onDone?.();
-        }, LIFT_DURATION);
-      }
+      if (progress < 1) frameId = requestAnimationFrame(tick);
+      else lift();
     };
     frameId = requestAnimationFrame(tick);
 
+    window.addEventListener('pointerdown', lift);
+    window.addEventListener('keydown', lift);
     return () => {
       cancelAnimationFrame(frameId);
       window.clearTimeout(liftTimer);
+      window.removeEventListener('pointerdown', lift);
+      window.removeEventListener('keydown', lift);
     };
   }, [onDone]);
 
@@ -65,6 +77,7 @@ export function IntroLoader({ onDone }) {
     >
       <Box sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', letterSpacing: '0.08em' }}>
         NAYEONG KWON — PORTFOLIO
+        <Box sx={{ mt: 1, color: 'rgba(244, 242, 238, 0.5)' }}>(Click to skip)</Box>
       </Box>
       <Box
         sx={{
