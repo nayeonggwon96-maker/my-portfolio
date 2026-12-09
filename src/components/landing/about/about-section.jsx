@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
-import { PROFILE, VALUES } from '../hero/profile-data';
-import { SKILLS } from '../skills/skill-data';
+import { ABOUT_EXTRA_CARDS, PROFILE, VALUES } from '../hero/profile-data';
+import { useHomeData } from '../../../hooks/use-portfolio';
 import { useProjects } from '../../../hooks/use-projects';
 import AboutSplitIntro from './about-split-intro';
 import HomeAboutMe from './home-about-me';
@@ -38,9 +38,7 @@ function pad2(value) {
  */
 function AboutSection() {
   const { projects } = useProjects();
-  const shippedCount = projects.length;
-  const periods = projects.map((project) => project.period).filter(Boolean).sort();
-  const firstShipped = periods[0];
+  const { content: homeSections } = useHomeData();
 
   // 타임라인: 프로젝트 배포 시점을 오래된 순서로
   const timeline = [...projects]
@@ -49,12 +47,14 @@ function AboutSection() {
     .map((project) => ({ id: project.id, date: project.period, text: `${project.title} 배포` }));
 
   // 시작 화면(AboutSplitIntro)의 유리 카드 4장
-  const cards = [
-    { id: 'shipped', title: 'Shipped', value: pad2(shippedCount), unit: 'Services', text: '직접 디자인하고 배포한 서비스 수' },
-    { id: 'skills', title: 'Main skills', value: pad2(SKILLS.length), unit: 'Skills', text: '실제 프로젝트에 쓰는 주력 기술' },
-    { id: 'since', title: 'First ship', value: firstShipped ?? '—', unit: 'Since', text: '처음으로 서비스를 배포한 달' },
-    { id: 'values', title: 'Core values', value: pad2(VALUES.length), unit: 'Values', text: VALUES.map((value) => value.title).join(' · ') },
-  ];
+  // 1 · 2번째: About 탭에서 관리자가 고친 '나의 개발 스토리' · '개발 철학'을 그대로 보여줍니다.
+  const sectionCard = (id, unit) => {
+    const section = homeSections.find((item) => item.id === id);
+    return section ? { id, title: section.title, unit, text: section.content } : null;
+  };
+  const cards = [sectionCard('dev-story', 'Story'), sectionCard('philosophy', 'Philosophy'), ...ABOUT_EXTRA_CARDS]
+    .filter(Boolean)
+    .map((card, index) => ({ ...card, value: pad2(index + 1) }));
 
   return (
     <Box component="section" id="about" aria-labelledby="about-title">

@@ -100,7 +100,7 @@ function StatCard({ card, isOpen, order, isStatic = false }) {
         { card.value }
       </Box>
       <Box sx={{ ...monoSx, mt: 0.5, fontSize: { xs: 13, md: 18 }, fontWeight: 700 }}>{ card.unit }</Box>
-      <Box sx={{ mt: { xs: 2, md: 'clamp(16px, 3vh, 40px)' }, pt: 1.25, borderTop: '1px solid var(--ink)', fontSize: { xs: 12, md: 14 }, lineHeight: 1.4, color: 'var(--graphite)', wordBreak: 'keep-all' }}>
+      <Box sx={{ mt: { xs: 2, md: 'clamp(16px, 3vh, 40px)' }, pt: 1.25, borderTop: '1px solid var(--ink)', fontSize: { xs: 12, md: 14 }, lineHeight: 1.5, color: 'var(--graphite)', wordBreak: 'keep-all', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 4, overflow: 'hidden' }} title={ card.text }>
         { card.text }
       </Box>
     </Box>
@@ -115,7 +115,7 @@ function StatCard({ card, isOpen, order, isStatic = false }) {
  * 모바일 · '동작 줄이기': 고정 없이 글자와 카드를 바로 보여줍니다.
  *
  * Props:
- * @param {Array<object>} cards - 카드 4장 { id, title, value, unit, text } [Required]
+ * @param {Array<object>} cards - 카드 4장 { id, title, value, unit, text } (text 는 4줄까지 보이고 나머지는 '…') [Required]
  * @param {string} titleId - 큰 글자(h2)의 id (섹션 aria-labelledby 연결용) [Required]
  *
  * Example usage:

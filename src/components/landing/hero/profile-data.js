@@ -36,3 +36,12 @@ export const VALUES = [
   { id: 'work', title: 'Work', ko: '작동하게', text: '시안에서 멈추지 않고 실제로 돌아가는 화면까지 만들어요.', proof: '배포한 서비스로 증명해요' },
   { id: 'talk', title: 'Talk', ko: '함께', text: '피드백을 받고 고치는 과정을 즐겨요.', proof: '방명록으로 직접 의견을 받아요' },
 ];
+
+/**
+ * ✏️ About 시작 화면(ABOUT ME 가 갈라지며 펼쳐지는 카드)의 3 · 4번째 카드
+ * 1 · 2번째 카드(나의 개발 스토리 · 개발 철학)는 About 탭의 내용을 그대로 가져옵니다.
+ */
+export const ABOUT_EXTRA_CARDS = [
+  { id: 'process', title: '작업 방식', unit: 'Process', text: '디자인 시스템을 먼저 정하고, 시안을 직접 코드로 옮겨 배포까지 끝까지 마무리해요.' },
+  { id: 'next', title: '앞으로의 목표', unit: 'Next', text: '사용자의 반응을 직접 확인하며, 더 쓰기 편한 화면을 만드는 웹디자이너로 성장하고 싶어요.' },
+];
