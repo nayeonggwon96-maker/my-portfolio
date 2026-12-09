@@ -22,8 +22,6 @@ export const PROFILE = {
   /** Hero 아래에 흐르는 키워드 */
   keywords: ['Web Design', 'UI Design', 'Interaction', 'Design System', 'Typography', 'React', 'Responsive'],
 
-  /** About 큰 문장 */
-  statement: '디자인이 화면 위에서 실제로 작동할 때까지 책임집니다.',
   /** ✏️ 취미 · 관심사 (예: ['전시 보기', '폰트 수집', '러닝']) */
   interests: [],
   /** ✏️ 성장 목표 (예: [{ term: '1년', goal: '…' }, { term: '3년', goal: '…' }]) */
@@ -45,3 +43,16 @@ export const ABOUT_EXTRA_CARDS = [
   { id: 'process', title: '작업 방식', unit: 'Process', text: '디자인 시스템을 먼저 정하고, 시안을 직접 코드로 옮겨 배포까지 끝까지 마무리해요.' },
   { id: 'next', title: '앞으로의 목표', unit: 'Next', text: '사용자의 반응을 직접 확인하며, 더 쓰기 편한 화면을 만드는 웹디자이너로 성장하고 싶어요.' },
 ];
+
+/**
+ * ✏️ Home About 의 'Now' — 요즘 나의 상태 (프로필 카드 오른쪽)
+ * status 를 빈 문자열('')로 두면 상태 표시가 사라집니다.
+ */
+export const NOW = {
+  status: 'Open to work',
+  items: [
+    { id: 'doing', label: 'Currently', text: '이 포트폴리오를 직접 디자인하고, React 로 한 화면씩 만들고 있어요.' },
+    { id: 'learning', label: 'Learning', text: 'Supabase 로 로그인 · 데이터 저장까지 되는 실제 서비스를 만드는 법을 배우고 있어요.' },
+    { id: 'looking', label: 'Looking for', text: '디자인부터 화면 구현까지 함께할 웹디자이너 · UI 디자이너 신입 자리를 찾고 있어요.' },
+  ],
+};

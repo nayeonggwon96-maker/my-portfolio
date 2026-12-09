@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import { ABOUT_EXTRA_CARDS, PROFILE, VALUES } from '../hero/profile-data';
+import { ABOUT_EXTRA_CARDS, NOW, PROFILE, VALUES } from '../hero/profile-data';
 import { useHomeData } from '../../../hooks/use-portfolio';
 import { useProjects } from '../../../hooks/use-projects';
 import AboutSplitIntro from './about-split-intro';
@@ -61,8 +61,8 @@ function AboutSection() {
       {/* 'ABOUT' · 'ME' 가 위아래로 갈라지며 카드가 펼쳐지는 시작 화면 */}
       <AboutSplitIntro cards={ cards } titleId="about-title" />
 
-      {/* 큰 문장 · 기본 정보 · 주요 스킬 (PortfolioContext 와 연동) */}
-      <HomeAboutMe statement={ PROFILE.statement } />
+      {/* 프로필 · 요즘 나의 상태(Now) · 주요 스킬 (PortfolioContext 와 연동) */}
+      <HomeAboutMe now={ NOW } />
 
       {/* 핵심 가치 3가지 */}
       <Box
