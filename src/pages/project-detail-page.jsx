@@ -11,6 +11,7 @@ import TechStackBadges from '../components/projects/tech-stack-badges';
 import NextProjectLink from '../components/projects/next-project-link';
 import { primaryButtonSx, secondaryButtonSx } from '../components/projects/project-button-styles';
 import { useProject } from '../hooks/use-projects';
+import { stretchUpSx } from '../utils/stretch-text';
 
 /** 상세 페이지 소제목 스타일 */
 const sectionTitleSx = {
@@ -110,7 +111,7 @@ function ProjectDetailPage() {
         <ProjectMeta category={ project.category } period={ project.period } />
         <Typography
           component="h1"
-          sx={{ m: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: { xs: '2.4rem', md: '4rem' }, lineHeight: 1, letterSpacing: '-0.035em', color: 'var(--ink)' }}
+          sx={{ m: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: { xs: '2.4rem', md: '4rem' }, lineHeight: 1, letterSpacing: '-0.035em', color: 'var(--ink)', ...stretchUpSx() }}
         >
           { project.title }
         </Typography>

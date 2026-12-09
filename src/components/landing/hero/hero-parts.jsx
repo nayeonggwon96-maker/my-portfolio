@@ -3,6 +3,7 @@ import { Box } from '@mui/material';
 import { keyframes } from '@emotion/react';
 
 import { COUNT_DURATION, INTRO_SEEN_KEY, LIFT_DURATION } from './intro-timing';
+import { stretchUpSx } from '../../../utils/stretch-text';
 
 /**
  * IntroLoader 컴포넌트
@@ -72,6 +73,7 @@ export function IntroLoader({ onDone }) {
           fontSize: { xs: '5rem', md: '9rem' },
           lineHeight: 0.85,
           fontVariantNumeric: 'tabular-nums',
+          ...stretchUpSx({ lineHeight: 0.85 }),
         }}
       >
         { percent }

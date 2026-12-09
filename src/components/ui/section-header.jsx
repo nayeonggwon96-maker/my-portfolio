@@ -1,4 +1,5 @@
 import { Box, Typography } from '@mui/material';
+import { stretchUpSx } from '../../utils/stretch-text';
 
 /**
  * SectionHeader 컴포넌트
@@ -55,6 +56,7 @@ function SectionHeader({ index, label, title, titleComponent = 'h2', id, isInver
             lineHeight: 1,
             letterSpacing: '-0.03em',
             color: ink,
+            ...stretchUpSx(),
           }}
         >
           { title }

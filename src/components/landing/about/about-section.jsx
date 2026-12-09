@@ -4,6 +4,7 @@ import { SKILLS } from '../skills/skill-data';
 import { useProjects } from '../../../hooks/use-projects';
 import AboutSplitIntro from './about-split-intro';
 import HomeAboutMe from './home-about-me';
+import { STRETCH_RATIO, stretchUpSx } from '../../../utils/stretch-text';
 
 /** 작은 모노 레이블 글자 스타일 */
 const monoSx = {
@@ -78,7 +79,7 @@ function AboutSection() {
               borderTop: '1px solid var(--ink)',
               transition: 'border-color 200ms ease',
               '&:hover': { borderColor: 'var(--signal)' },
-              '&:hover .value-title': { transform: 'translateX(6px)' },
+              '&:hover .value-title': { transform: `translateX(6px) scaleY(${STRETCH_RATIO})` },
             }}
           >
             <Typography sx={ monoSx }>{ `(${pad2(index + 1)}) ${value.ko}` }</Typography>
@@ -93,6 +94,7 @@ function AboutSection() {
                 fontSize: { xs: '2.4rem', md: '3rem' },
                 lineHeight: 1,
                 letterSpacing: '-0.03em',
+                ...stretchUpSx(),
                 transition: 'transform 300ms ease',
                 '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
               }}

@@ -8,6 +8,7 @@ import { IntroLoader, KeywordMarquee, RotatingWord, SeoulClock } from './hero-pa
 import HeroRevealCanvas from './hero-reveal-canvas';
 import { INTRO_TOTAL, shouldPlayIntro } from './intro-timing';
 import { PROFILE } from './profile-data';
+import { stretchUpSx } from '../../../utils/stretch-text';
 
 /** 헤드라인 한 줄이 가림막 아래에서 위로 올라오는 효과 */
 const lineRise = keyframes`
@@ -108,6 +109,8 @@ function HeroSection() {
           whiteSpace: 'nowrap',
           letterSpacing: '-0.045em',
           color: 'var(--ink)',
+          // 두 줄짜리 헤드라인을 위로 늘립니다 (한 줄 = lineHeight 0.95 + 아래 여백 0.04em)
+          ...stretchUpSx({ lineHeight: 0.99, lines: 2 }),
         }}
       >
         { [firstLine, secondLine].map((line, index) => (

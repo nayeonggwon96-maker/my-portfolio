@@ -6,6 +6,7 @@ import ProjectShowcase from '../components/projects/project-showcase';
 import ProjectCardStack from '../components/projects/project-card-stack';
 import { primaryButtonSx } from '../components/projects/project-button-styles';
 import { useProjects } from '../hooks/use-projects';
+import { stretchUpSx } from '../utils/stretch-text';
 
 /**
  * 목록을 불러오는 동안 보여줄 스켈레톤 (PC: 가운데 세로 카드 / 모바일: 가로 카드 2장)
@@ -38,7 +39,7 @@ function PageHeader({ count, filter }) {
       </Typography>
       <Typography
         component="h1"
-        sx={{ m: 0, fontFamily: 'var(--font-display)', fontSize: '2.8rem', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1, color: 'var(--ink)' }}
+        sx={{ m: 0, fontFamily: 'var(--font-display)', fontSize: '2.8rem', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1, color: 'var(--ink)', ...stretchUpSx() }}
       >
         Projects
         { count > 0 && (

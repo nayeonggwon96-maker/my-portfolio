@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { keyframes } from '@emotion/react';
 import { Link as RouterLink } from 'react-router-dom';
 import { getThumbnailSrc } from '../../utils/thumbnail';
+import { stretchUpSx } from '../../utils/stretch-text';
 
 /** 상단 네비게이션 바 높이(px, 태블릿 이상). 무대가 이 아래에 고정됩니다. */
 const NAV_HEIGHT = 64;
@@ -124,7 +125,7 @@ function ProjectShowcase({ projects, headerExtra = null }) {
           </Typography>
           <Typography
             component="h1"
-            sx={{ m: 0, fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink)' }}
+            sx={{ m: 0, fontFamily: 'var(--font-display)', fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink)', ...stretchUpSx({ lineHeight: 1.2 }) }}
           >
             Projects
           </Typography>
