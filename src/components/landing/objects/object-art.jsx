@@ -1,12 +1,11 @@
 /**
- * 나를 보여주는 사물 일러스트 (직접 그린 SVG)
- * - 사진 보정으로 디자인을 시작했고(카메라), 제약공학을 전공했고(비커 · 캡슐 · 스포이드),
- *   지금은 화면을 디자인하고 코드로 만듭니다(펜 툴 · 커서 · 브라우저 · 컬러칩 · 타이포 카드).
+ * 웹디자이너의 작업 도구 일러스트 (직접 그린 SVG)
+ * 브라우저 · 스마트폰(반응형) · 와이어프레임 · 레이어 · UI 토글 · 펜 툴 · 커서 · 컬러칩 · 타이포 카드
  * '종이 위의 잉크' 톤에 맞춰 잉크색 선 + 종이색 면으로 그리고, 포인트 색은 조금만 씁니다.
  * 모두 장식용이라 aria-hidden 으로 화면 읽기 프로그램에서는 건너뜁니다.
  *
  * Example usage:
- * <CameraArt />
+ * <BrowserArt />
  */
 
 /** 모든 그림에 공통으로 쓰는 선 스타일 */
@@ -31,24 +30,6 @@ function Art({ viewBox, children }) {
   );
 }
 
-/** 카메라 — 사진 보정에서 시작한 디자인 */
-export function CameraArt() {
-  return (
-    <Art viewBox="0 0 220 160">
-      <rect x="28" y="20" width="26" height="14" rx="3" fill={ SIGNAL } />
-      <path d="M70 36l12-22h56l12 22" fill={ PAPER } />
-      <rect x="10" y="34" width="200" height="118" rx="16" fill={ PAPER } />
-      <path d="M10 64h40" />
-      <path d="M170 64h40" />
-      <circle cx="110" cy="94" r="42" fill={ DEEP } />
-      <circle cx="110" cy="94" r="28" fill={ PAPER } />
-      <circle cx="110" cy="94" r="12" fill={ INK } />
-      <path d="M96 80a20 20 0 0 1 12-6" stroke={ PAPER } strokeWidth="4" />
-      <rect x="166" y="44" width="28" height="12" rx="3" fill={ DEEP } />
-    </Art>
-  );
-}
-
 /** 컬러칩 부채 */
 export function SwatchArt() {
   const cards = [
@@ -68,35 +49,6 @@ export function SwatchArt() {
         </g>
       )) }
       <circle cx="110" cy="196" r="6" fill={ PAPER } />
-    </Art>
-  );
-}
-
-/** 삼각 플라스크 — 제약공학 전공 */
-export function FlaskArt() {
-  return (
-    <Art viewBox="0 0 180 232">
-      <path d="M76 22v62L30 194a14 14 0 0 0 13 20h94a14 14 0 0 0 13-20L104 84V22z" fill={ PAPER } />
-      <path d="M50 150q20-8 40 0t40 0l22 46a10 10 0 0 1-9 14H37a10 10 0 0 1-9-14z" fill={ SIGNAL } stroke="none" />
-      <path d="M76 22v62L30 194a14 14 0 0 0 13 20h94a14 14 0 0 0 13-20L104 84V22" fill="none" />
-      <rect x="64" y="12" width="52" height="12" rx="4" fill={ DEEP } />
-      <path d="M50 150q20-8 40 0t40 0" fill="none" />
-      <circle cx="80" cy="180" r="6" fill={ PAPER } />
-      <circle cx="104" cy="168" r="4" fill={ PAPER } />
-      <circle cx="98" cy="122" r="4" fill={ PAPER } />
-      <circle cx="88" cy="104" r="3" fill={ PAPER } />
-    </Art>
-  );
-}
-
-/** 캡슐 알약 */
-export function CapsuleArt() {
-  return (
-    <Art viewBox="0 0 220 110">
-      <rect x="10" y="20" width="200" height="70" rx="35" fill={ PAPER } />
-      <path d="M45 20h65v70H45a35 35 0 0 1 0-70z" fill={ SIGNAL } />
-      <path d="M36 40h44" stroke={ PAPER } strokeWidth="5" />
-      <path d="M130 40h40" stroke={ DEEP } strokeWidth="5" />
     </Art>
   );
 }
@@ -149,20 +101,6 @@ export function BrowserArt() {
   );
 }
 
-/** 스포이드 — 실험실과 디자인 툴 모두의 도구 */
-export function DropperArt() {
-  return (
-    <Art viewBox="0 0 80 250">
-      <rect x="20" y="8" width="40" height="58" rx="20" fill={ INK } />
-      <rect x="14" y="64" width="52" height="14" rx="4" fill={ DEEP } />
-      <path d="M28 78h24v108l-12 30-12-30z" fill={ PAPER } />
-      <path d="M30 150h20v36l-10 25-10-25z" fill={ SIGNAL } stroke="none" />
-      <path d="M28 78h24v108l-12 30-12-30z" fill="none" />
-      <path d="M40 228c-5 7-7 10-7 13a7 7 0 0 0 14 0c0-3-2-6-7-13z" fill={ SIGNAL } />
-    </Art>
-  );
-}
-
 /** 타이포 견본 카드 Aa */
 export function TypeCardArt() {
   return (
@@ -183,6 +121,69 @@ export function TypeCardArt() {
       <path d="M26 150h148" strokeWidth="1.5" strokeDasharray="4 6" />
       <path d="M26 172h60" strokeWidth="2.5" />
       <rect x="156" y="164" width="16" height="16" fill={ SIGNAL } strokeWidth="2.5" />
+    </Art>
+  );
+}
+
+/** 스마트폰 — 반응형 모바일 화면 */
+export function PhoneArt() {
+  return (
+    <Art viewBox="0 0 120 230">
+      <rect x="10" y="6" width="100" height="218" rx="18" fill={ PAPER } />
+      <rect x="18" y="24" width="84" height="182" rx="6" fill={ DEEP } />
+      <rect x="46" y="12" width="28" height="6" rx="3" fill={ INK } stroke="none" />
+      <rect x="26" y="34" width="68" height="10" rx="3" fill={ PAPER } strokeWidth="2.5" />
+      <rect x="26" y="52" width="68" height="50" rx="4" fill={ PAPER } strokeWidth="2.5" />
+      <path d="M30 96l18-22 14 14 10-10 18 18" fill="none" strokeWidth="2.5" />
+      <circle cx="80" cy="64" r="4" fill={ INK } stroke="none" />
+      <path d="M26 118h68" strokeWidth="2.5" />
+      <path d="M26 130h44" strokeWidth="2.5" />
+      <rect x="26" y="178" width="68" height="18" rx="9" fill={ SIGNAL } strokeWidth="2.5" />
+    </Art>
+  );
+}
+
+/** 레이어 — 겹겹이 쌓인 디자인 레이어 */
+export function LayersArt() {
+  const layer = (y) => `M110 ${y}L200 ${y + 40}L110 ${y + 80}L20 ${y + 40}z`;
+  return (
+    <Art viewBox="0 0 220 200">
+      <path d={ layer(100) } fill={ INK } />
+      <path d={ layer(60) } fill={ DEEP } />
+      <path d={ layer(20) } fill={ PAPER } />
+      <path d="M110 44l30 16-30 16-30-16z" fill={ SIGNAL } strokeWidth="2.5" />
+    </Art>
+  );
+}
+
+/** 와이어프레임 — 레이아웃 설계 */
+export function WireframeArt() {
+  return (
+    <Art viewBox="0 0 220 180">
+      <rect x="8" y="8" width="204" height="164" rx="8" fill={ PAPER } />
+      <rect x="20" y="20" width="180" height="14" rx="3" fill={ DEEP } strokeWidth="2.5" />
+      <rect x="20" y="44" width="112" height="70" fill="none" strokeWidth="2.5" />
+      <path d="M20 44l112 70M132 44L20 114" strokeWidth="1.5" />
+      <path d="M144 50h56M144 64h56M144 78h36" strokeWidth="2.5" />
+      <rect x="20" y="126" width="52" height="34" rx="3" fill={ DEEP } strokeWidth="2.5" />
+      <rect x="84" y="126" width="52" height="34" rx="3" fill={ SIGNAL } strokeWidth="2.5" />
+      <rect x="148" y="126" width="52" height="34" rx="3" fill={ DEEP } strokeWidth="2.5" />
+    </Art>
+  );
+}
+
+/** UI 컴포넌트 — 토글 · 체크박스 · 슬라이더 */
+export function ToggleArt() {
+  return (
+    <Art viewBox="0 0 220 150">
+      <rect x="8" y="8" width="204" height="134" rx="14" fill={ PAPER } />
+      <rect x="28" y="28" width="76" height="40" rx="20" fill={ SIGNAL } />
+      <circle cx="84" cy="48" r="14" fill={ PAPER } />
+      <rect x="150" y="30" width="36" height="36" rx="8" fill={ INK } />
+      <path d="M158 48l7 7 14-14" stroke={ PAPER } strokeWidth="4" fill="none" />
+      <path d="M28 106h164" strokeWidth="2.5" />
+      <path d="M28 106h100" strokeWidth="7" />
+      <circle cx="128" cy="106" r="12" fill={ PAPER } />
     </Art>
   );
 }

@@ -22,7 +22,7 @@ function HomePage() {
     <Stack spacing={{ xs: 12, md: 20 }}>
       <HeroSection />
       <AboutSection />
-      {/* About 과 Skills 사이: 스크롤하면 나를 보여주는 사물이 떠오르는 장면 */}
+      {/* About 과 Skills 사이: 스크롤하면 웹디자인 도구가 떠오르는 장면 */}
       <RisingObjectsSection />
       <SkillSection />
       <SelectedWorks />
