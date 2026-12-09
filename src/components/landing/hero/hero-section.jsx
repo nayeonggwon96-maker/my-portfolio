@@ -60,7 +60,7 @@ function scrollToSection(id) {
  * Home 첫 화면입니다. 301lab 처럼 화면을 채우는 임팩트형 헤드라인을 모노톤으로 보여줍니다.
  * - 첫 방문: 0% → 100% 로딩 화면 뒤에 등장 (다시 방문하면 생략)
  * - 윗줄: (01) 섹션 번호 · 서울 현재 시각
- * - 가운데: 'I DESIGN. / I BUILD.' (두 번째 줄은 외곽선 글씨)
+ * - 가운데: 'I DESIGN. / THE WEB.' (두 번째 줄은 외곽선 글씨, 마지막 단어가 WEB → UI → UX 로 바뀝니다)
  * - 헤드라인 바로 아래: 한 줄 소개 (누구인지 · 무엇을 하는지)
  * - 아랫줄: 이름 + Open to work · 증거(배포한 서비스 수 · 사용 기술) · 버튼(대표 작업 · GitHub · 이력서) → 흐르는 키워드 띠
  * - 인터랙션: 마우스가 지나간 자리가 물감처럼 번지며 색이 반전되고(HeroRevealCanvas),
@@ -91,7 +91,7 @@ function HeroSection() {
   });
 
   const [firstLine, secondLine] = PROFILE.headline;
-  // 두 번째 줄을 '앞부분 + 바뀌는 단어'로 나눕니다. (예: 'I ' + BUILD/CODE/SHIP)
+  // 두 번째 줄을 '앞부분 + 바뀌는 단어'로 나눕니다. (예: 'THE ' + WEB/UI/UX)
   const secondLinePrefix = secondLine.slice(0, secondLine.lastIndexOf(' ') + 1);
   const rotatingWords = PROFILE.rotatingWords?.length ? PROFILE.rotatingWords : [secondLine.slice(secondLinePrefix.length)];
 
@@ -175,8 +175,11 @@ function HeroSection() {
                   '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
                   // 두 번째 줄은 속이 빈 외곽선 글씨로 "만든다"를 강조합니다.
                   ...(index === 1 && {
-                    color: 'transparent',
-                    WebkitTextStroke: { xs: '1.5px var(--ink)', md: '2.5px var(--ink)' },
+                    // 종이색으로 채우고 선을 '먼저' 그리면(paint-order), 글자끼리 · 글자 안에서 겹친 선이 채움에 가려져 깔끔합니다.
+                    // 선의 안쪽 절반이 가려지므로 굵기는 두 배로 줍니다.
+                    color: 'var(--paper)',
+                    WebkitTextStroke: { xs: '3px var(--ink)', md: '5px var(--ink)' },
+                    paintOrder: 'stroke fill',
                   }),
                 }}
               >

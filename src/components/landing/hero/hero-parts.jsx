@@ -140,7 +140,7 @@ const wordRiseIn = keyframes`
  * @param {number} startDelay - 처음 바뀌기 시작할 때까지 기다릴 시간(ms) [Optional, 기본값: 0]
  *
  * Example usage:
- * <RotatingWord words={ ['BUILD', 'CODE', 'SHIP'] } startDelay={ 1200 } />
+ * <RotatingWord words={ ['WEB', 'UI', 'UX'] } startDelay={ 1200 } />
  */
 export function RotatingWord({ words, startDelay = 0 }) {
   // 몇 번 바뀌었는지 — 단어 순서(index)는 다시 0 으로 돌아오므로 따로 셉니다.
