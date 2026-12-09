@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import { stretchUpSx } from '../../../utils/stretch-text';
-import { BrowserArt, CursorArt, LayersArt, PenToolArt, PhoneArt, SwatchArt, ToggleArt, TypeCardArt, WireframeArt } from './object-art';
+import { BrowserArt, CursorArt, LaptopArt, LayersArt, PenToolArt, PhoneArt, SwatchArt, ToggleArt, TypeCardArt, WireframeArt } from './object-art';
 
 /** 움직임을 켤 조건 ('동작 줄이기'를 켠 사람에게는 정적인 화면) */
 const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
@@ -29,6 +29,7 @@ const OBJECTS = [
   { id: 'cursor', Art: CursorArt, left: 73, width: 7, widthXs: 16, start: 0.5, span: 0.38, rotate: [-12, 8] },
   { id: 'pen', Art: PenToolArt, left: 5, width: 11, widthXs: 26, start: 0.55, span: 0.4, rotate: [18, -4] },
   { id: 'type', Art: TypeCardArt, left: 52, width: 10, widthXs: 24, start: 0.6, span: 0.4, rotate: [-12, 6] },
+  { id: 'laptop', Art: LaptopArt, left: 72, leftXs: 44, width: 18, widthXs: 44, start: 0.64, span: 0.36, rotate: [6, -3] },
 ];
 
 /** 0~1 사이로 자릅니다 */
@@ -56,7 +57,7 @@ const grayWordSx = {
 
 /**
  * RisingObjectsSection 컴포넌트
- * 섹션이 화면에 고정된 채로 스크롤하면, 웹디자이너의 작업 도구(와이어프레임 · 스마트폰 · 브라우저 · 레이어 · 펜 툴 …)가
+ * 섹션이 화면에 고정된 채로 스크롤하면, 웹디자이너의 작업 도구(와이어프레임 · 스마트폰 · 브라우저 · 레이어 · 노트북 …)가
  * 서로 다른 속도와 각도로 아래에서 위로 떠올라 지나갑니다. (참고: adcapsule.kr 메인의 오브젝트 섹션)
  * 가운데 큰 문장 중 회색 글자는 중간에 사라지고, 검정 글자만 남습니다.
  * '동작 줄이기'를 켜면 고정 · 움직임 없이 사물을 문장 주변에 흩어 놓은 정적인 화면을 보여줍니다.

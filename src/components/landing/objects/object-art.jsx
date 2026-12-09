@@ -1,6 +1,6 @@
 /**
  * 웹디자이너의 작업 도구 일러스트 (직접 그린 SVG)
- * 브라우저 · 스마트폰(반응형) · 와이어프레임 · 레이어 · UI 토글 · 펜 툴 · 커서 · 컬러칩 · 타이포 카드
+ * 노트북 · 브라우저 · 스마트폰(반응형) · 와이어프레임 · 레이어 · UI 토글 · 펜 툴 · 커서 · 컬러칩 · 타이포 카드
  * '종이 위의 잉크' 톤에 맞춰 잉크색 선 + 종이색 면으로 그리고, 포인트 색은 조금만 씁니다.
  * 모두 장식용이라 aria-hidden 으로 화면 읽기 프로그램에서는 건너뜁니다.
  *
@@ -184,6 +184,30 @@ export function ToggleArt() {
       <path d="M28 106h164" strokeWidth="2.5" />
       <path d="M28 106h100" strokeWidth="7" />
       <circle cx="128" cy="106" r="12" fill={ PAPER } />
+    </Art>
+  );
+}
+
+/** 노트북 — 디자인 툴 화면 (레이어 패널 · 캔버스 위 선택된 도형) */
+export function LaptopArt() {
+  return (
+    <Art viewBox="0 0 260 172">
+      <rect x="38" y="8" width="184" height="124" rx="8" fill={ PAPER } />
+      <rect x="50" y="20" width="160" height="100" rx="3" fill={ DEEP } />
+      {/* 왼쪽 레이어 패널 */}
+      <path d="M88 20v100" strokeWidth="2" />
+      <path d="M58 34h22M58 46h22M58 58h16" strokeWidth="2.5" />
+      {/* 캔버스 위 선택된 도형 + 조절점 */}
+      <rect x="112" y="44" width="70" height="50" rx="2" fill={ PAPER } strokeWidth="2.5" />
+      <circle cx="147" cy="69" r="12" fill={ SIGNAL } strokeWidth="2.5" />
+      <g fill={ PAPER } strokeWidth="2">
+        <rect x="108" y="40" width="8" height="8" />
+        <rect x="178" y="40" width="8" height="8" />
+        <rect x="108" y="90" width="8" height="8" />
+        <rect x="178" y="90" width="8" height="8" />
+      </g>
+      <path d="M12 132h236l-14 28a8 8 0 0 1-7 4H33a8 8 0 0 1-7-4z" fill={ PAPER } />
+      <path d="M108 132h44v5a4 4 0 0 1-4 4h-36a4 4 0 0 1-4-4z" fill={ DEEP } />
     </Art>
   );
 }
