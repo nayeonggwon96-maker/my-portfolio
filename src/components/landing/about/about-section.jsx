@@ -61,7 +61,7 @@ function AboutSection() {
       {/* 'ABOUT' · 'ME' 가 위아래로 갈라지며 카드가 펼쳐지는 시작 화면 */}
       <AboutSplitIntro cards={ cards } titleId="about-title" />
 
-      {/* 큰 문장 + About Me 요약 · 기본 정보 · 주요 스킬 (PortfolioContext 와 연동) */}
+      {/* 큰 문장 · 기본 정보 · 주요 스킬 (PortfolioContext 와 연동) */}
       <HomeAboutMe statement={ PROFILE.statement } />
 
       {/* 핵심 가치 3가지 */}

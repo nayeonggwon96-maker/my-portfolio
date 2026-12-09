@@ -16,18 +16,10 @@ const monoSx = {
   color: 'var(--graphite)',
 };
 
-/** 글을 n 줄까지만 보여주고 나머지는 '…' */
-const clampSx = (lines) => ({
-  display: '-webkit-box',
-  WebkitBoxOrient: 'vertical',
-  WebkitLineClamp: lines,
-  overflow: 'hidden',
-});
-
 /**
  * HomeAboutMe 컴포넌트
  * Home About 섹션의 'About Me 요약'입니다. 데이터는 useHomeData() 로 PortfolioContext 에서 받습니다.
- * - 메인: showInHome 섹션 요약 ('나의 개발 스토리'가 첫 번째, 2~3줄)
+ * - 메인: 큰 문장 (개발 스토리 · 철학은 위쪽 ABOUT ME 카드에서 보여주므로 여기서는 뺐습니다)
  * - 사이드: 프로필 사진 + 기본 정보 카드
  * - 하단: 숙련도 상위 4개 스킬 + '더 알아보기' 버튼 (→ About Me 탭)
  * About 탭에서 내용을 고치면 이 컴포넌트만 다시 그려집니다.
@@ -39,7 +31,7 @@ const clampSx = (lines) => ({
  * <HomeAboutMe statement={ PROFILE.statement } />
  */
 function HomeAboutMe({ statement }) {
-  const { content, skills, basicInfo } = useHomeData();
+  const { skills, basicInfo } = useHomeData();
 
   const infoRows = [
     { id: 'education', label: 'Education', value: basicInfo.education },
@@ -49,39 +41,14 @@ function HomeAboutMe({ statement }) {
 
   return (
     <Box sx={{ mb: { xs: 8, md: 12 } }}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 8fr) minmax(0, 4fr)' }, gap: { xs: 4, md: 5 }, alignItems: 'start' }}>
-        {/* 메인: 큰 문장 + About Me 요약 */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 8fr) minmax(0, 4fr)' }, gap: { xs: 4, md: 5 }, alignItems: 'center' }}>
+        {/* 메인: 큰 문장 (요약 카드를 뺀 만큼 크게, 프로필 카드와 세로 가운데 정렬) */}
         <Box>
           <Typography sx={ monoSx }>Statement</Typography>
-          <Typography sx={{ mt: 1.5, fontWeight: 800, fontSize: { xs: '1.6rem', md: '2.3rem' }, lineHeight: 1.3, letterSpacing: '-0.03em' }}>
+          <Typography sx={{ mt: 1.5, fontWeight: 800, fontSize: { xs: '1.8rem', md: '3.2rem' }, lineHeight: 1.3, letterSpacing: '-0.03em' }}>
             { statement }
           </Typography>
 
-          { content.length > 0 && (
-            <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', mt: { xs: 4, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 2, md: 3 } }}>
-              { content.map((section, index) => (
-                <Box
-                  component="li"
-                  key={ section.id }
-                  sx={{
-                    p: { xs: 3, md: 4 },
-                    bgcolor: 'var(--paper-deep)',
-                    borderTop: '3px solid var(--ink)',
-                    transition: 'border-color 200ms ease',
-                    '&:hover': { borderColor: 'var(--signal)' },
-                  }}
-                >
-                  <Typography sx={ monoSx }>{ `(${String(index + 1).padStart(2, '0')})` }</Typography>
-                  <Typography component="h3" sx={{ m: 0, mt: 1, fontWeight: 800, fontSize: { xs: '1.4rem', md: '1.6rem' }, lineHeight: 1.25, letterSpacing: '-0.03em', color: 'var(--ink)' }}>
-                    { section.title }
-                  </Typography>
-                  <Typography title={ section.content } sx={{ mt: 2, fontSize: { xs: '1.05rem', md: '1.15rem' }, lineHeight: 1.8, color: 'var(--ink)', ...clampSx(3) }}>
-                    { section.summary }
-                  </Typography>
-                </Box>
-              )) }
-            </Box>
-          ) }
         </Box>
 
         {/* 사이드: 프로필 + 기본 정보 */}
