@@ -34,10 +34,13 @@ export const PROFILE = {
 
 /** 핵심 가치 3가지 (기획서: Look · Work · Talk) */
 export const VALUES = [
-  { id: 'look', title: 'Look', ko: '보기 좋게', text: '여백 1px까지 이유가 있는 화면을 만들어요.', proof: '디자인 시스템을 직접 정의하고 지켜요' },
-  { id: 'work', title: 'Work', ko: '작동하게', text: '시안에서 멈추지 않고 실제로 돌아가는 화면까지 만들어요.', proof: '배포한 서비스로 증명해요' },
-  { id: 'talk', title: 'Talk', ko: '함께', text: '피드백을 받고 고치는 과정을 즐겨요.', proof: '방명록으로 직접 의견을 받아요' },
+  { id: 'look', title: 'Look', ko: '보기 좋게', phrase: '보기 좋게,', text: '여백 1px까지 이유가 있는 화면을 만들어요.', proof: '디자인 시스템을 직접 정의하고 지켜요' },
+  { id: 'work', title: 'Work', ko: '작동하게', phrase: '실제로 작동하게, 그리고', text: '시안에서 멈추지 않고 실제로 돌아가는 화면까지 만들어요.', proof: '배포한 서비스로 증명해요' },
+  { id: 'talk', title: 'Talk', ko: '함께', phrase: '함께 이야기하며 만들어요.', text: '피드백을 받고 고치는 과정을 즐겨요.', proof: '방명록으로 직접 의견을 받아요' },
 ];
+
+/** ✏️ 핵심 가치 문장의 첫머리 — '화면은 Look 보기 좋게, Work 실제로 … ' 처럼 VALUES 의 phrase 와 이어집니다 */
+export const VALUES_LEAD = '화면은';
 
 /**
  * ✏️ About 첫 장면 (참고: andlabdesign.com)
