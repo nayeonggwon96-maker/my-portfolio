@@ -40,13 +40,35 @@ export const VALUES = [
 ];
 
 /**
- * ✏️ About 시작 화면(ABOUT ME 가 갈라지며 펼쳐지는 카드)의 3 · 4번째 카드
- * 1 · 2번째 카드(나의 개발 스토리 · 개발 철학)는 About 탭의 내용을 그대로 가져옵니다.
+ * ✏️ About 첫 장면 (참고: andlabdesign.com)
+ * - keywords: 어두운 화면에 무작위로 하나씩 켜지는 키워드 격자. 한 줄(배열)이 양쪽 정렬로 놓여요.
+ * - highlight: 분홍으로 켜지는 키워드
+ * - split: 가운데 점선을 기준으로 양쪽으로 갈라져 나오는 문장 (em 은 기울인 세리프)
+ * - since: 숫자 영역의 '시작한 해'
  */
-export const ABOUT_EXTRA_CARDS = [
-  { id: 'process', title: '작업 방식', unit: 'Process', text: '디자인 시스템을 먼저 정하고, 시안을 직접 코드로 옮겨 배포까지 끝까지 마무리해요.' },
-  { id: 'next', title: '앞으로의 목표', unit: 'Next', text: '사용자의 반응을 직접 확인하며, 더 쓰기 편한 화면을 만드는 웹디자이너로 성장하고 싶어요.' },
-];
+export const ABOUT_INTRO = {
+  keywords: [
+    ['Web designer', 'Nayeong Kwon'],
+    ['Based in Seoul', 'Since 2026'],
+    ['Design system', 'Layout', 'Type'],
+    ['Photo retouch', 'Curiosity'],
+    ['User first', 'Detail'],
+    ['Figma', 'React', 'Supabase'],
+    ['Sketch', 'Build', 'Ship'],
+    ['Feedback', 'Iterate', 'Grow'],
+    ['Look', 'Work', 'Talk'],
+    ['Pixel', 'Spacing', 'Color'],
+    ['From idea', 'To screen'],
+    ['Open to work'],
+  ],
+  highlight: ['Look', 'Work', 'Talk', 'Open to work'],
+  split: {
+    left: { lines: ['When design', 'meets'], em: 'code,' },
+    right: { lines: ['A working', 'screen'], em: 'is born.' },
+  },
+  since: '2026',
+  statsNote: '신입 웹디자이너로, 디자인한 화면을 직접 코드로 옮겨 배포까지 끝내요. 함께 만들 팀을 찾고 있어요.',
+};
 
 /**
  * ✏️ Home About 의 'Now' — 요즘 나의 상태 (프로필 카드 오른쪽)
