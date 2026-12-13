@@ -93,9 +93,9 @@ const KEYWORD_LINES = (() => {
   }));
 })();
 
-/** 키워드가 모두 켜지는 시점 · 아래 문장이 나타나는 시점 (구간 진행률) */
-const WORDS_END = 0.65;
-const CAPTION_AT = 0.72;
+/** 키워드가 모두 켜지는 시점 · 격자가 흐려지고 스토리가 떠오르는 시점 (구간 진행률) */
+const WORDS_END = 0.55;
+const CAPTION_AT = 0.62;
 
 /**
  * @param {{ story: string, philosophy: string, titleId: string }} props
@@ -110,7 +110,9 @@ function KeywordGrid({ story, philosophy, titleId }) {
     section.querySelectorAll('[data-rank]').forEach((word) => {
       word.dataset.on = Number(word.dataset.rank) < litCount ? '1' : '0';
     });
-    section.querySelector('[data-caption]').dataset.on = progress > CAPTION_AT ? '1' : '0';
+    const isCaption = progress > CAPTION_AT ? '1' : '0';
+    section.querySelector('[data-caption]').dataset.on = isCaption;
+    section.querySelector('[data-grid]').dataset.dim = isCaption;
   }, isAnimated);
 
   const initial = isAnimated ? '0' : '1';
@@ -118,7 +120,7 @@ function KeywordGrid({ story, philosophy, titleId }) {
   return (
     <Box
       ref={ sectionRef }
-      sx={{ ...fullBleedSx, height: isAnimated ? '260vh' : 'auto', bgcolor: 'var(--ink)', color: 'var(--paper)' }}
+      sx={{ ...fullBleedSx, height: isAnimated ? '320vh' : 'auto', bgcolor: 'var(--ink)', color: 'var(--paper)' }}
     >
       <Box
         sx={{
@@ -140,6 +142,8 @@ function KeywordGrid({ story, philosophy, titleId }) {
         <Typography
           id={ titleId }
           component="h2"
+          data-grid
+          data-dim="0"
           sx={{
             width: { xs: '92vw', sm: 'min(820px, 88vw)' },
             m: 0,
@@ -149,6 +153,9 @@ function KeywordGrid({ story, philosophy, titleId }) {
             lineHeight: 1.32,
             letterSpacing: '-0.01em',
             textTransform: 'uppercase',
+            // 스토리가 떠오르면 격자는 뒤로 물러나 배경 무늬가 됩니다.
+            transition: 'opacity 700ms ease, transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 700ms ease',
+            '&[data-dim="1"]': { opacity: 0.08, transform: 'scale(0.94)', filter: 'blur(2px)' },
           }}
         >
           { KEYWORD_LINES.map((line) => (
@@ -174,24 +181,62 @@ function KeywordGrid({ story, philosophy, titleId }) {
           )) }
         </Typography>
 
-        <Typography
+        {/* 격자 위 가운데에 떠오르는 스토리 · 철학 (움직임을 줄인 설정에서는 격자 아래에 놓여요) */}
+        <Box
           data-caption
           data-on={ initial }
           sx={{
-            width: { xs: '92vw', sm: 'min(820px, 88vw)' },
-            mt: { xs: 3, md: 4 },
-            fontSize: { xs: '0.9rem', md: '1rem' },
-            lineHeight: 1.75,
-            color: 'rgba(244,242,238,0.85)',
-            opacity: 0,
-            transform: 'translateY(10px)',
-            transition: 'opacity 600ms ease, transform 600ms ease',
-            '&[data-on="1"]': { opacity: 1, transform: 'none' },
+            ...(isAnimated
+              ? { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }
+              : { mt: { xs: 8, md: 10 } }),
+            px: { xs: 3, md: 6 },
+            textAlign: 'center',
+            pointerEvents: 'none',
+            '& > *': {
+              opacity: isAnimated ? 0 : 1,
+              transform: isAnimated ? 'translateY(18px)' : 'none',
+              transition: 'opacity 700ms ease, transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+            },
+            '& > :nth-of-type(2)': { transitionDelay: '120ms' },
+            '& > :nth-of-type(3)': { transitionDelay: '240ms' },
+            '& > :nth-of-type(4)': { transitionDelay: '360ms' },
+            '&[data-on="1"] > *': { opacity: 1, transform: 'none' },
           }}
         >
-          { story }
-          { philosophy && <Box component="span" sx={{ display: 'block', mt: 1.5 }}>{ philosophy }</Box> }
-        </Typography>
+          <Typography sx={{ ...monoSx, color: 'var(--signal)' }}>( My story )</Typography>
+          <Typography
+            component="p"
+            sx={{
+              mt: { xs: 2.5, md: 3 },
+              maxWidth: 880,
+              fontWeight: 600,
+              fontSize: { xs: 'clamp(1.25rem, 5.6vw, 1.6rem)', md: 'clamp(1.7rem, 2.5vw, 2.6rem)' },
+              lineHeight: 1.45,
+              letterSpacing: '-0.025em',
+              wordBreak: 'keep-all',
+              color: 'var(--paper)',
+            }}
+          >
+            { story }
+          </Typography>
+          { philosophy && (
+            <>
+              <Box aria-hidden sx={{ width: 40, height: '1px', my: { xs: 3, md: 4 }, bgcolor: 'rgba(244,242,238,0.4)' }} />
+              <Typography
+                component="p"
+                sx={{
+                  maxWidth: 560,
+                  fontSize: { xs: '0.95rem', md: '1.05rem' },
+                  lineHeight: 1.75,
+                  wordBreak: 'keep-all',
+                  color: 'rgba(244,242,238,0.65)',
+                }}
+              >
+                { philosophy }
+              </Typography>
+            </>
+          ) }
+        </Box>
       </Box>
     </Box>
   );
