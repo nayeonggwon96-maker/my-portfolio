@@ -13,10 +13,10 @@ export const CONTACT_ITEMS = [
 
 /**
  * ✏️ SNS 링크 — 계정이 생기면 같은 형식으로 한 줄씩 추가하세요.
- * handle: 화면에 표시되는 계정 이름
+ * name: Contact 화면에 보이는 이름 · handle: 계정 이름
  */
 export const SNS_LINKS = [
-  { id: 'github', label: 'GITHUB', handle: '@nayeonggwon96-maker', href: 'https://github.com/nayeonggwon96-maker', tint: 'var(--note-pink)', Icon: GitHubIcon },
+  { id: 'github', label: 'GITHUB', name: 'GitHub', handle: '@nayeonggwon96-maker', href: 'https://github.com/nayeonggwon96-maker', tint: 'var(--note-pink)', Icon: GitHubIcon },
 ];
 
 /** 방명록 '오늘의 기분'에서 고를 수 있는 이모지 (첫 번째가 기본 선택) */
