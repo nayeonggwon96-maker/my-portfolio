@@ -3,7 +3,7 @@ import { Box, Button, Typography } from '@mui/material';
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import { Link as RouterLink } from 'react-router-dom';
 import SectionHeader from '../../ui/section-header';
-import { LEVELS, SKILLS, findLevel, projectsForSkill } from './skill-data';
+import { BUILD_SKILLS, DESIGN_SKILLS, LEVELS, findLevel, projectsForSkill } from './skill-data';
 import { useProjects } from '../../../hooks/use-projects';
 import { useMotionAllowed } from '../../../hooks/use-motion-allowed';
 import { secondaryButtonSx } from '../../projects/project-button-styles';
@@ -82,17 +82,6 @@ function LevelBar({ level, isInverse = false }) {
 }
 
 /**
- * 쓴 프로젝트 설명 문장
- * @param {Array<{ title: string }>} used - 이 기술을 쓴 프로젝트
- * @returns {string}
- */
-function usedText(used) {
-  return used.length > 0
-    ? `쓴 프로젝트 · ${used.map((project) => project.title).join(', ')}`
-    : '아직 프로젝트에서 쓰지 않았어요 · 다음 목표로 배우는 중';
-}
-
-/**
  * 마우스를 따라다니는 검정 카드 (마우스가 있는 기기에서만)
  * @param {{ row: object | null, cardRef: React.RefObject<HTMLElement> }} props
  */
@@ -133,12 +122,7 @@ function CursorCard({ row, cardRef }) {
           <Box sx={{ fontSize: '0.82rem', lineHeight: 1.55, color: 'rgba(244, 242, 238, 0.78)' }}>
             { `Lv${content.skill.level} ${content.level?.name} — ${content.level?.text}` }
           </Box>
-          <Box sx={{ mt: 0.75, fontSize: '0.82rem', lineHeight: 1.55, color: 'rgba(244, 242, 238, 0.78)' }}>
-            { usedText(content.used) }
-          </Box>
-          { content.used.length > 0 && (
-            <Box sx={{ ...monoSx, mt: 1.5, color: 'var(--signal)' }}>→ Click to see projects</Box>
-          ) }
+          <Box sx={{ ...monoSx, mt: 1.5, color: 'var(--signal)' }}>{ content.skill.use }</Box>
         </>
       ) }
     </Box>
@@ -147,11 +131,10 @@ function CursorCard({ row, cardRef }) {
 
 /**
  * SkillSection 컴포넌트
- * 화면을 가득 채우는 큰 기술 이름 목록 + 마우스를 따라다니는 카드입니다.
- * - 마우스를 올린 줄만 또렷해지고 나머지는 흐려지며, 커서 옆 검정 카드에 숙련도 · 쓴 프로젝트가 나옵니다.
+ * 화면을 가득 채우는 큰 디자인 도구 목록 + 마우스를 따라다니는 카드입니다.
+ * - 마우스를 올린 줄만 또렷해지고 나머지는 흐려지며, 커서 옆 검정 카드에 숙련도 · 주로 하는 일이 나옵니다.
  * - 마우스가 없는 기기(모바일)에서는 카드 대신 줄 아래에 설명이 바로 보입니다.
- * - 프로젝트가 있는 줄을 누르면 Projects 가 그 기술로 필터됩니다. (DB tech_stack 에서 자동 집계)
- * - 아래: 숙련도 단계 설명 + '전체 스킬 보기' 버튼
+ * - 아래: 'Built with AI' 구현 기술 한 줄 (누르면 그 기술로 만든 프로젝트만 보기) + 숙련도 단계 설명 + '전체 스킬 보기' 버튼
  *
  * Props:
  * @param {string} index - 섹션 번호 [Optional, 기본값: '03']
@@ -167,11 +150,8 @@ function SkillSection({ index = '03' }) {
   const hasEntered = useHasEntered(listRef);
   const [hoveredId, setHoveredId] = useState(null);
 
-  const rows = SKILLS.map((skill) => ({
-    skill,
-    used: projectsForSkill(skill, projects),
-    level: findLevel(skill.level),
-  }));
+  const rows = DESIGN_SKILLS.map((skill) => ({ skill, level: findLevel(skill.level) }));
+  const buildSkills = BUILD_SKILLS.map((skill) => ({ skill, count: projectsForSkill(skill, projects).length }));
   const hoveredRow = rows.find((row) => row.skill.id === hoveredId) ?? null;
   const isShown = hasEntered || !isAnimated;
 
@@ -194,8 +174,8 @@ function SkillSection({ index = '03' }) {
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 3, flexWrap: 'wrap', mt: { xs: 3, md: 5 }, mb: { xs: 2, md: 3 } }}>
         <Typography sx={{ maxWidth: 460, fontSize: { xs: '1rem', md: '1.1rem' }, lineHeight: 1.7 }}>
-          숙련도는 퍼센트 대신 <Box component="strong" sx={{ color: 'var(--signal)' }}>무엇을 해 봤는지</Box>로 적었어요.
-          코드는 AI와 함께 작성하고, 프로젝트 수는 작업물의 기술 스택에서 자동으로 세요.
+          화면은 <Box component="strong" sx={{ color: 'var(--signal)' }}>디자인 도구</Box>로 직접 그리고, 구현은 AI와 함께 해요.
+          숙련도는 퍼센트 대신 무엇을 해 봤는지로 적었어요.
         </Typography>
         <Typography sx={{ ...monoSx, color: 'var(--graphite)', display: 'none', [HOVER_MEDIA]: { display: 'block' } }}>
           ( Hover the skills )
@@ -205,7 +185,7 @@ function SkillSection({ index = '03' }) {
       <Box
         ref={ listRef }
         component="ul"
-        aria-label="주력 기술"
+        aria-label="디자인 도구"
         onPointerLeave={ () => setHoveredId(null) }
         sx={{
           m: 0,
@@ -220,9 +200,8 @@ function SkillSection({ index = '03' }) {
         }}
       >
         { rows.map((row, rowIndex) => {
-          const { skill, used, level } = row;
-          const hasProjects = used.length > 0;
-          const summary = `Lv${skill.level} ${level?.name} · ${pad2(used.length)} projects`;
+          const { skill, level } = row;
+          const summary = `Lv${skill.level} ${level?.name}`;
 
           const content = (
             <>
@@ -234,8 +213,8 @@ function SkillSection({ index = '03' }) {
                   minWidth: 0,
                   fontFamily: 'var(--font-display)',
                   fontWeight: 800,
-                  // 가장 긴 'JAVASCRIPT' 가 한 줄에 들어가는 크기
-                  fontSize: { xs: 'clamp(1.6rem, 8.4vw, 4rem)', md: 'clamp(3rem, 6.6vw, 11rem)' },
+                  // 가장 긴 'ILLUSTRATOR' 가 한 줄에 들어가는 크기
+                  fontSize: { xs: 'clamp(1.4rem, 6.9vw, 4rem)', md: 'clamp(3rem, 6.2vw, 10rem)' },
                   lineHeight: 1,
                   letterSpacing: '-0.03em',
                   textTransform: 'uppercase',
@@ -254,7 +233,7 @@ function SkillSection({ index = '03' }) {
                 component="span"
                 sx={{ gridColumn: '2 / -1', fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--graphite)', [HOVER_MEDIA]: { display: 'none' } }}
               >
-                { `${level?.text} · ${usedText(used)}` }
+                { `${skill.use} — ${level?.text}` }
               </Box>
             </>
           );
@@ -275,30 +254,50 @@ function SkillSection({ index = '03' }) {
               ? `opacity 300ms ease, transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1) ${rowIndex * ROW_STEP}ms`
               : 'none',
             [HOVER_MEDIA]: { '&:hover .skill-name': { transform: 'translateX(18px)' } },
-            '&:hover': { color: 'var(--ink)', textDecoration: 'none' },
           };
 
           return (
             <li key={ skill.id } onPointerEnter={ () => setHoveredId(skill.id) }>
-              { hasProjects ? (
-                <Box
-                  component={ RouterLink }
-                  to={ `/projects?tech=${skill.id}` }
-                  className="skill-row"
-                  aria-label={ `${skill.name}, ${summary} — 이 기술로 만든 프로젝트 보기` }
-                  sx={ rowSx }
-                >
-                  { content }
-                </Box>
-              ) : (
-                <Box className="skill-row" sx={ rowSx }>{ content }</Box>
-              ) }
+              <Box className="skill-row" sx={ rowSx }>{ content }</Box>
             </li>
           );
         }) }
       </Box>
 
       <CursorCard row={ hoveredRow } cardRef={ cardRef } />
+
+      {/* 구현 기술 — AI와 함께 (누르면 그 기술로 만든 프로젝트만 보기) */}
+      <Box sx={{ mt: { xs: 4, md: 5 }, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: { xs: 1.25, md: 1.5 } }}>
+        <Typography component="h3" sx={{ ...monoSx, m: 0, mr: { xs: 0.5, md: 1.5 }, color: 'var(--graphite)', width: { xs: '100%', sm: 'auto' } }}>
+          Built with AI —
+        </Typography>
+        { buildSkills.map(({ skill, count }) => (
+          <Box
+            key={ skill.id }
+            component={ RouterLink }
+            to={ `/projects?tech=${skill.id}` }
+            aria-label={ `${skill.name}, 프로젝트 ${count}개 — 이 기술로 만든 프로젝트 보기` }
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'baseline',
+              gap: 0.75,
+              px: 1.75,
+              py: 0.75,
+              border: '1px solid var(--line)',
+              borderRadius: 999,
+              color: 'var(--ink)',
+              fontWeight: 600,
+              fontSize: '0.9rem',
+              textDecoration: 'none',
+              transition: 'border-color 200ms ease, background-color 200ms ease, color 200ms ease',
+              '&:hover, &:focus-visible': { borderColor: 'var(--ink)', bgcolor: 'var(--ink)', color: 'var(--paper)', textDecoration: 'none' },
+            }}
+          >
+            { skill.name }
+            <Box component="span" sx={{ ...monoSx, fontSize: '0.64rem', opacity: 0.6 }}>{ pad2(count) }</Box>
+          </Box>
+        )) }
+      </Box>
 
       {/* 숙련도 단계 설명 */}
       <Box component="dl" sx={{ m: 0, mt: { xs: 5, md: 7 }, display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 2.5, md: 3 } }}>
