@@ -211,3 +211,24 @@ export function LaptopArt() {
     </Art>
   );
 }
+
+/**
+ * 페인트 롤러 (위: 롤러 · 아래: 손잡이)
+ * 롤러 몸통은 viewBox 기준 x 10~290, 세로 가운데 y 45 입니다. (칠한 자국을 이 위치에 맞춥니다)
+ */
+export function RollerArt() {
+  return (
+    <Art viewBox="0 0 300 400">
+      {/* 롤러 몸통 + 털 결 */}
+      <rect x="10" y="12" width="280" height="66" rx="30" fill={ PAPER } />
+      <g strokeWidth="1.5" opacity="0.35">
+        <path d="M40 24v42M70 20v50M100 24v42M130 20v50M160 24v42M190 20v50M220 24v42M250 20v50" />
+      </g>
+      {/* 손잡이로 이어지는 철사 프레임 */}
+      <path d="M290 45h4a6 6 0 0 1 6 6v40c0 40-150 30-150 90v54" fill="none" strokeWidth="5" />
+      {/* 쇠 고리 + 손잡이 */}
+      <rect x="138" y="232" width="24" height="18" rx="3" fill={ DEEP } />
+      <rect x="128" y="250" width="44" height="146" rx="18" fill={ INK } />
+    </Art>
+  );
+}

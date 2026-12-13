@@ -54,6 +54,7 @@ body {
   --font-heading: var(--font-sans);
 
   /* 공통 */
+  /* 상단 메뉴 높이 (모바일은 로고 · 메뉴가 두 줄이라 더 높습니다 — 아래 @media) */
   --nav-height: 64px;
   /* 화면 너비에 맞춰 넓게 쓰되, 초광폭 모니터에서 너무 퍼지지 않도록 상한만 둡니다 */
   --content-max: 2560px;
@@ -139,4 +140,11 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
+}
+
+/* 모바일: 로고와 메뉴가 두 줄로 쌓인 상단 메뉴 높이 */
+@media (max-width: 599.95px) {
+  :root {
+    --nav-height: 86px;
+  }
 }

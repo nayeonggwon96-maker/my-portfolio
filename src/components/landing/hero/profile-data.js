@@ -10,19 +10,19 @@ export const PROFILE = {
   nameEn: 'Nayeong Kwon',
   /** 직무 */
   role: 'Web Designer',
-  /** Hero 임팩트 헤드라인 (두 줄, 두 번째 줄은 외곽선 글씨로 강조) */
-  headline: ['I DESIGN', 'THE WEB'],
   /**
-   * Hero 두 번째 줄 마지막 단어 자리에 번갈아 나타나는 단어 (첫 단어는 headline 두 번째 줄의 마지막 단어와 같게)
-   * 하나만 두면 바뀌지 않습니다.
+   * Hero 큰 헤드라인 — 세 줄로 엇갈려 배치합니다. (참고: 301lab.com 인트로)
+   * 'I ······ DESIGN' / 'THE · [바뀌는 단어]' / '······ THAT WORKS.'
    */
+  heroLines: {
+    first: ['I', 'DESIGN'],
+    second: 'THE',
+    third: 'THAT WORKS',
+  },
+  /** Hero 두 번째 줄 오른쪽에 번갈아 나타나는 단어 (하나만 두면 바뀌지 않습니다) */
   rotatingWords: ['WEB', 'UI', 'UX'],
   /** Hero 한 줄 소개 */
   tagline: '보이는 것부터 작동하는 것까지, 디자인한 화면을 직접 코드로 완성하는 웹디자이너예요.',
-  /** Hero 아래에 흐르는 키워드 */
-  keywords: ['Web Design', 'UI Design', 'Interaction', 'Design System', 'Typography', 'React', 'Supabase', 'Responsive'],
-  /** Hero 증거 줄에 보여줄 실제 사용 기술 */
-  stack: ['React', 'Supabase', 'MUI', 'Figma'],
   /** ✏️ 이력서 PDF 주소 (public 폴더에 resume.pdf 를 넣고 'resume.pdf' 로 적으면 Hero 에 '이력서' 버튼이 생깁니다) */
   resume: '',
 
@@ -59,4 +59,21 @@ export const NOW = {
     { id: 'learning', label: 'Learning', text: 'Supabase 로 로그인 · 데이터 저장까지 되는 실제 서비스를 만드는 법을 배우고 있어요.' },
     { id: 'looking', label: 'Looking for', text: '디자인부터 화면 구현까지 함께할 웹디자이너 · UI 디자이너 신입 자리를 찾고 있어요.' },
   ],
+};
+
+/**
+ * ✏️ Hero 바로 다음 장면의 문구 (참고: adcapsule.kr 인트로 다음 섹션)
+ * - intro: 처음 가운데에 나타났다가 위로 사라지는 짧은 문장
+ * - lines: 세 줄로 엇갈린 큰 문장. strong 은 검정 세리프(끝까지 남는 글자), 나머지는 회색 굵은 글자
+ *   indent: 줄의 시작 위치(화면 너비 %)
+ * - outro: 페인트 롤러가 화면을 칠하고 난 뒤 나타나는 문장
+ */
+export const STATEMENT = {
+  intro: '화면 하나를 만들 때도, 그 화면을 쓰는 사람의 하루를 먼저 생각해요.',
+  lines: [
+    { indent: 0, words: [{ text: 'Ideas', strong: true }, { text: 'INTO' }] },
+    { indent: 8, words: [{ text: 'SCREENS THAT' }] },
+    { indent: 34, words: [{ text: 'Really', strong: true }, { text: 'WORK' }] },
+  ],
+  outro: '그리고 지금도, 매일 한 화면씩 직접 만들고 있어요.',
 };

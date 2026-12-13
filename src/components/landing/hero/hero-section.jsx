@@ -1,34 +1,28 @@
-import { useCallback, useState } from 'react';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Box, Stack, Typography } from '@mui/material';
 import { keyframes } from '@emotion/react';
-import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
-import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
-import { primaryButtonSx, secondaryButtonSx } from '../../projects/project-button-styles';
 import { useProjects } from '../../../hooks/use-projects';
-import { SNS_LINKS } from '../contact/contact-data';
-import { IntroLoader, KeywordMarquee, RotatingWord, SeoulClock } from './hero-parts';
+import { useMotionAllowed } from '../../../hooks/use-motion-allowed';
+import { stretchUpSx } from '../../../utils/stretch-text';
+import FeaturedReel from './featured-reel';
+import { IntroLoader, ScatterRotatingWord, ScatterText, SeoulClock } from './hero-parts';
 import HeroRevealCanvas from './hero-reveal-canvas';
 import { INTRO_TOTAL, shouldPlayIntro } from './intro-timing';
 import { NOW, PROFILE } from './profile-data';
 
-/** GitHub 주소 (Contact 의 SNS 링크와 같은 값을 씁니다) */
-const GITHUB = SNS_LINKS.find((link) => link.id === 'github');
+/** 화면에 고정된 채로 카드가 커지는 스크롤 길이 = 화면 높이 × 이 값 */
+const PIN_RATIO = 1.5;
+/** 고정 구간 중 이 비율까지 카드가 커지고, 나머지는 가득 찬 화면을 잠시 보여줍니다 */
+const GROW_END = 0.8;
+/** Featured work 카드의 프로젝트가 바뀌는 간격(ms) */
+const SLIDE_INTERVAL = 3200;
 
-/** 마우스 번짐 효과가 켜지는 환경 (HeroRevealCanvas 와 같은 조건 + 넓은 화면) — 이때만 안내 문구를 보여줍니다 */
-const POINTER_MEDIA = '@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
-import { stretchUpSx } from '../../../utils/stretch-text';
-
-/** 헤드라인 한 줄이 가림막 아래에서 위로 올라오는 효과 */
-const lineRise = keyframes`
-  from { transform: translateY(105%); }
-  to { transform: translateY(0); }
-`;
-
-/** 안내 점 깜빡임 */
-const blink = keyframes`
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.2; }
-`;
+/** 0~1 사이로 자릅니다 */
+const clamp01 = (value) => Math.min(1, Math.max(0, value));
+/** a → b 사이의 t 지점 */
+const lerp = (a, b, t) => a + (b - a) * t;
+/** 천천히 시작해서 빨라졌다가 천천히 멈춤 */
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** 나머지 요소가 살짝 늦게 나타나는 효과 */
 const fadeIn = keyframes`
@@ -46,26 +40,49 @@ const monoSx = {
 };
 
 /**
- * 같은 페이지의 섹션(id)으로 부드럽게 스크롤합니다.
- * HashRouter 는 주소의 # 을 페이지 이동에 쓰기 때문에 <a href="#works"> 대신 직접 스크롤합니다.
- * @param {string} id - 'works' · 'contact'
+ * 헤드라인 글자 크기
+ * - PC: 가운데 축을 기준으로 가장 긴 오른쪽 단어 'WORKS.' 가 오른쪽 절반에 꼭 맞는 크기. 화면이 낮으면 높이에 맞춰 줄입니다.
+ * - 모바일: 단어마다 한 줄씩 지그재그로 놓이므로 'DESIGN' 이 화면 너비에 맞는 크기
  */
-function scrollToSection(id) {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+const HEADLINE_SIZE = {
+  xs: 'clamp(2.2rem, min(calc((100vw - 2rem) / 6.6), calc((100vh - 26rem) / 8.3)), 6rem)',
+  md: 'clamp(3rem, min(calc((100vw - 5rem) / 13.8), calc((100vh - 26rem) / 3.6)), 16rem)',
+};
+
+/** 화면 가운데 축을 기준으로 나뉘는 2칸 격자 (모바일은 1칸) */
+const axisGridSx = {
+  display: 'grid',
+  // minmax(0, 1fr): 긴 단어가 있어도 칸 너비가 바뀌지 않아 축이 정확히 가운데에 고정됩니다.
+  gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
+};
+
+/**
+ * 헤드라인 한 줄 (가운데 축의 왼쪽 단어 + 오른쪽 단어)
+ * @param {object} props
+ * @param {React.ReactNode} props.left - 왼쪽 칸
+ * @param {React.ReactNode} props.right - 오른쪽 칸
+ * @param {'left'|'right'} props.leftAlign - PC 에서 왼쪽 단어를 어디에 붙일지
+ */
+function HeadlineRow({ left, right, leftAlign }) {
+  return (
+    <Box aria-hidden sx={ axisGridSx }>
+      <Box sx={{ textAlign: { xs: 'left', md: leftAlign }, pr: { md: '0.3em' } }}>{ left }</Box>
+      <Box sx={{ textAlign: { xs: 'right', md: 'left' } }}>{ right }</Box>
+    </Box>
+  );
 }
 
 /**
  * HeroSection 컴포넌트
- * Home 첫 화면입니다. 301lab 처럼 화면을 채우는 임팩트형 헤드라인을 모노톤으로 보여줍니다.
+ * Home 첫 화면입니다. (참고: 301lab.com 인트로)
  * - 첫 방문: 0% → 100% 로딩 화면 뒤에 등장 (다시 방문하면 생략)
- * - 윗줄: (01) 섹션 번호 · 서울 현재 시각
- * - 가운데: 'I DESIGN. / THE WEB.' (두 번째 줄은 외곽선 글씨, 마지막 단어가 WEB → UI → UX 로 바뀝니다)
- * - 헤드라인 바로 아래: 한 줄 소개 (누구인지 · 무엇을 하는지)
- * - 아랫줄: 이름 + Open to work · 증거(배포한 서비스 수 · 사용 기술) · 버튼(대표 작업 · GitHub · 이력서) → 흐르는 키워드 띠
- * - 인터랙션: 마우스가 지나간 자리가 물감처럼 번지며 색이 반전되고(HeroRevealCanvas),
- *   두 번째 줄 마지막 단어가 몇 초마다 바뀝니다(RotatingWord).
- *   마우스를 처음 움직이기 전까지 윗줄에 'Move your mouse' 안내가 깜빡입니다.
+ * - 윗줄: (01) 섹션 번호 · 서울 시각 / 가운데 축 오른쪽에 한 줄 소개
+ * - 헤드라인: 'I · DESIGN / THE · [WEB→UI→UX] / THAT · WORKS.' 를 가운데 축 기준으로 엇갈려 배치하고,
+ *   글자가 무작위 순서로 하나씩 또렷해지며 나타납니다. 바뀌는 단어도 글자가 흩어졌다 다시 모입니다.
+ * - 아랫줄: 왼쪽 작은 Featured work 카드(프로젝트 화면이 바뀌는 쇼릴) · 오른쪽 이름과 상태
+ * - 스크롤: 화면이 고정된 채로 Featured work 카드가 화면 전체 크기로 커지고, 큰 프로젝트 이름이 나타납니다.
+ * - 마우스: 지나간 자리가 물감처럼 번지며 색이 반전됩니다(HeroRevealCanvas).
+ * '동작 줄이기' 설정이면 고정 · 커지는 효과 없이 카드가 제자리에 있습니다.
  *
  * Props: 없음 (문구는 profile-data.js 의 PROFILE 에서 수정)
  *
@@ -74,230 +91,247 @@ function scrollToSection(id) {
  */
 function HeroSection() {
   const [isIntroPlaying, setIsIntroPlaying] = useState(shouldPlayIntro);
-  // 로딩 화면이 있으면 걷히는 시점에 맞춰 헤드라인이 올라옵니다. (컴포넌트가 처음 그려질 때 한 번만 결정)
+  // 로딩 화면이 있으면 걷히는 시점에 맞춰 글자가 나타납니다. (처음 그릴 때 한 번만 결정)
   const [baseDelay] = useState(() => (isIntroPlaying ? INTRO_TOTAL - 250 : 100));
   const handleIntroDone = useCallback(() => setIsIntroPlaying(false), []);
-  // 마우스를 한 번이라도 움직였는지 (움직이면 안내 문구를 숨깁니다)
-  const [hasMovedMouse, setHasMovedMouse] = useState(false);
-  const handlePointerMove = useCallback((event) => {
-    if (event.pointerType === 'mouse') setHasMovedMouse(true);
-  }, []);
+  const isAnimated = useMotionAllowed();
+
   const { projects } = useProjects();
-  const shippedCount = projects.length;
+  const [slide, setSlide] = useState(0);
+  const slideCount = projects.length;
+
+  const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const contentRef = useRef(null);
+  const slotRef = useRef(null);
+  const cardRef = useRef(null);
+  const smallInfoRef = useRef(null);
+  const bigInfoRef = useRef(null);
+
+  // Featured work 쇼릴: 몇 초마다 다음 프로젝트로
+  useEffect(() => {
+    if (slideCount < 2 || !isAnimated) return undefined;
+    const timer = window.setInterval(() => setSlide((index) => (index + 1) % slideCount), SLIDE_INTERVAL);
+    return () => window.clearInterval(timer);
+  }, [slideCount, isAnimated]);
+
+  // 스크롤에 따라 카드를 작은 자리(slot) → 화면 전체로 키웁니다.
+  // 첫 그림 전에 카드 위치를 잡아야 깜빡이지 않으므로 useLayoutEffect 를 씁니다.
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!isAnimated || !section) return undefined;
+
+    let frameId = 0;
+    const update = () => {
+      frameId = 0;
+      const stage = stageRef.current;
+      const slot = slotRef.current;
+      const card = cardRef.current;
+      if (!stage || !slot || !card) return;
+
+      const stickyTop = parseFloat(window.getComputedStyle(stage).top) || 0;
+      const progress = clamp01((stickyTop - section.getBoundingClientRect().top) / (window.innerHeight * PIN_RATIO));
+      const grow = easeInOutCubic(clamp01(progress / GROW_END));
+
+      const stageRect = stage.getBoundingClientRect();
+      const slotRect = slot.getBoundingClientRect();
+      const left = lerp(slotRect.left - stageRect.left, 0, grow);
+      const top = lerp(slotRect.top - stageRect.top, 0, grow);
+      card.style.left = `${left}px`;
+      card.style.top = `${top}px`;
+      card.style.width = `${lerp(slotRect.width, stageRect.width, grow)}px`;
+      card.style.height = `${lerp(slotRect.height, stageRect.height, grow)}px`;
+      card.style.borderRadius = `${lerp(6, 0, grow)}px`;
+
+      if (contentRef.current) contentRef.current.style.opacity = String(1 - clamp01(progress / 0.4));
+      if (smallInfoRef.current) smallInfoRef.current.style.opacity = String(1 - clamp01(grow / 0.25));
+      if (bigInfoRef.current) bigInfoRef.current.style.opacity = String(clamp01((grow - 0.75) / 0.25));
+    };
+    const requestUpdate = () => { if (!frameId) frameId = requestAnimationFrame(update); };
+
+    update();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    // 글꼴 · 이미지가 늦게 와서 자리(slot)가 바뀌어도 다시 맞춥니다.
+    const resizeObserver = new ResizeObserver(requestUpdate);
+    if (stageRef.current) resizeObserver.observe(stageRef.current);
+    return () => {
+      cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
+      window.removeEventListener('scroll', requestUpdate);
+      window.removeEventListener('resize', requestUpdate);
+    };
+  }, [isAnimated]);
 
   const enterSx = (delay) => ({
     animation: `${fadeIn} 700ms cubic-bezier(0.22, 0.8, 0.24, 1) ${baseDelay + delay}ms both`,
     '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
   });
 
-  const [firstLine, secondLine] = PROFILE.headline;
-  // 두 번째 줄을 '앞부분 + 바뀌는 단어'로 나눕니다. (예: 'THE ' + WEB/UI/UX)
-  const secondLinePrefix = secondLine.slice(0, secondLine.lastIndexOf(' ') + 1);
-  const rotatingWords = PROFILE.rotatingWords?.length ? PROFILE.rotatingWords : [secondLine.slice(secondLinePrefix.length)];
+  const { first, second, third } = PROFILE.heroLines;
+  const rotatingWords = PROFILE.rotatingWords?.length ? PROFILE.rotatingWords : ['WEB'];
+  const [thirdLeft, ...thirdRest] = third.split(' ');
+  const headlineLabel = `${first.join(' ')} ${second} ${rotatingWords[0]} ${third}. ${PROFILE.role} ${PROFILE.nameKo}`;
+
+  // 글자가 나타나는 순서를 줄마다 조금씩 늦춥니다.
+  const letterDelay = (row) => baseDelay + row * 180;
+
+  const reel = (
+    <FeaturedReel
+      ref={ cardRef }
+      projects={ projects }
+      slide={ slideCount ? slide % slideCount : 0 }
+      smallInfoRef={ smallInfoRef }
+      bigInfoRef={ bigInfoRef }
+      sx={ isAnimated
+        ? { position: 'absolute', zIndex: 2, ...enterSx(700) }
+        : { position: 'absolute', inset: 0, borderRadius: '6px' } }
+    />
+  );
 
   return (
     <Box
+      ref={ sectionRef }
       component="section"
       aria-labelledby="hero-title"
-      onPointerMove={ hasMovedMouse ? undefined : handlePointerMove }
       sx={{
-        minHeight: { md: 'calc(100vh - var(--nav-height) - 48px)' },
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: { xs: 5, md: 4 },
-        pt: { xs: 1, md: 2 },
         position: 'relative',
+        // 콘텐츠 폭 밖까지 화면 끝에서 끝으로 펼칩니다.
+        width: '100vw',
+        left: 'calc(50% - 50vw)',
+        // 본문 영역의 위 여백을 없애 첫 화면이 메뉴 바로 아래에서 꼭 맞게 시작합니다.
+        mt: { xs: -2, md: -3 },
+        // 고정된 화면 + 카드가 커지는 동안 스크롤할 길이
+        height: isAnimated ? `calc(100vh - var(--nav-height) + ${PIN_RATIO * 100}vh)` : 'auto',
       }}
     >
-      { isIntroPlaying && <IntroLoader onDone={ handleIntroDone } /> }
-      <HeroRevealCanvas />
-
-      {/* 윗줄 */}
-      <Stack direction="row" sx={{ justifyContent: 'space-between', ...monoSx, ...enterSx(300) }}>
-        <span>(01) — Portfolio 2026</span>
-        {/* 숨은 인터랙션 안내 — 마우스가 있는 PC 에서만, 한 번 움직이면 사라집니다 */}
-        <Box
-          component="span"
-          aria-hidden
-          sx={{
-            display: 'none',
-            [POINTER_MEDIA]: { display: 'inline-flex' },
-            alignItems: 'center',
-            gap: 1,
-            color: 'var(--ink)',
-            opacity: hasMovedMouse ? 0 : 1,
-            transition: 'opacity 600ms ease',
-          }}
-        >
-          <Box
-            component="span"
-            sx={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              bgcolor: 'var(--signal)',
-              animation: `${blink} 1.4s ease-in-out infinite`,
-            }}
-          />
-          Move your mouse — 잉크를 번져 보세요
-        </Box>
-        <SeoulClock />
-      </Stack>
-
-      {/* 임팩트 헤드라인 + 바로 아래 한 줄 소개 */}
-      <Box>
-        <Typography
-          id="hero-title"
-          component="h1"
-          aria-label={ `${PROFILE.headline.join('. ')}. ${PROFILE.role} ${PROFILE.nameKo}` }
-          sx={{
-            m: 0,
-            fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            // 헤드라인이 화면 너비를 꽉 채우도록 크기를 정합니다.
-            // (화면 너비 - 좌우 여백) ÷ 8.4 : 가장 긴 줄 'THE WEB.' 이 한 줄에 딱 맞는 비율
-            fontSize: 'clamp(2.4rem, calc((100vw - 6rem) / 8.4), 18rem)',
-            lineHeight: 0.95,
-            whiteSpace: 'nowrap',
-            letterSpacing: '-0.045em',
-            color: 'var(--ink)',
-            // 두 줄짜리 헤드라인을 위로 늘립니다 (한 줄 = lineHeight 0.95 + 아래 여백 0.04em)
-            ...stretchUpSx({ lineHeight: 0.99, lines: 2 }),
-          }}
-        >
-          { [firstLine, secondLine].map((line, index) => (
-            <Box key={ line } aria-hidden component="span" sx={{ display: 'block', overflow: 'hidden', pb: '0.04em' }}>
-              <Box
-                component="span"
-                sx={{
-                  display: 'inline-block',
-                  animation: `${lineRise} 900ms cubic-bezier(0.22, 0.8, 0.24, 1) ${baseDelay + index * 140}ms both`,
-                  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-                  // 두 번째 줄은 속이 빈 외곽선 글씨로 "만든다"를 강조합니다.
-                  ...(index === 1 && {
-                    // 종이색으로 채우고 선을 '먼저' 그리면(paint-order), 글자끼리 · 글자 안에서 겹친 선이 채움에 가려져 깔끔합니다.
-                    // 선의 안쪽 절반이 가려지므로 굵기는 두 배로 줍니다.
-                    color: 'var(--paper)',
-                    WebkitTextStroke: { xs: '3px var(--ink)', md: '5px var(--ink)' },
-                    paintOrder: 'stroke fill',
-                  }),
-                }}
-              >
-                { index === 1 ? (
-                  <>
-                    { secondLinePrefix }
-                    <RotatingWord words={ rotatingWords } startDelay={ baseDelay + 1200 } />
-                  </>
-                ) : line }
-                <Box component="span" sx={{ color: index === 1 ? 'var(--signal)' : 'inherit', WebkitTextStroke: 0 }}>.</Box>
-              </Box>
-            </Box>
-          )) }
-        </Typography>
-        <Typography
-          sx={{
-            mt: { xs: 2.5, md: 4 },
-            maxWidth: 680,
-            fontWeight: 600,
-            fontSize: { xs: '1.15rem', md: '1.5rem' },
-            lineHeight: 1.55,
-            letterSpacing: '-0.02em',
-            color: 'var(--ink)',
-            wordBreak: 'keep-all',
-            ...enterSx(450),
-          }}
-        >
-          { PROFILE.tagline }
-        </Typography>
-      </Box>
-
-      {/* 아랫줄: 이름 + Open to work · 증거 · 버튼 */}
       <Box
+        ref={ stageRef }
         sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '4fr 4fr 4fr' },
-          gap: { xs: 3, md: 4 },
-          alignItems: 'end',
-          ...enterSx(450),
+          position: isAnimated ? 'sticky' : 'relative',
+          top: 'var(--nav-height)',
+          height: isAnimated ? 'calc(100vh - var(--nav-height))' : 'auto',
+          minHeight: isAnimated ? 0 : 'calc(100vh - var(--nav-height))',
+          overflow: 'hidden',
         }}
       >
-        <Box>
-          <Typography sx={ monoSx }>{ PROFILE.role }</Typography>
-          <Typography sx={{ mt: 0.5, fontWeight: 800, fontSize: { xs: '1.8rem', md: '2.2rem' }, lineHeight: 1.1, letterSpacing: '-0.03em' }}>
-            { PROFILE.nameKo }
-            <Box component="span" lang="en" sx={{ ml: 1.25, fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400, color: 'var(--graphite)' }}>
-              { PROFILE.nameEn }
-            </Box>
-          </Typography>
-          { NOW.status && (
-            <Box
-              component="button"
-              type="button"
-              onClick={ () => scrollToSection('contact') }
-              aria-label={ `${NOW.status} — 연락하기로 이동` }
+        { isIntroPlaying && <IntroLoader onDone={ handleIntroDone } /> }
+        <HeroRevealCanvas />
+
+        <Box
+          ref={ contentRef }
+          sx={{
+            position: 'relative',
+            height: '100%',
+            minHeight: 'inherit',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: { xs: 3, md: 2 },
+            px: { xs: 2, sm: 3, md: 5 },
+            pt: { xs: 2, md: 3 },
+            pb: { xs: 3, md: 4 },
+          }}
+        >
+          {/* 윗줄: 섹션 번호 · 시각 / 가운데 축 오른쪽에 한 줄 소개 */}
+          <Box sx={{ ...axisGridSx, gap: { xs: 2, md: 0 }, ...enterSx(300) }}>
+            <Stack spacing={ 0.5 } sx={ monoSx }>
+              <span>(01) — Portfolio 2026</span>
+              <SeoulClock />
+            </Stack>
+            <Typography
               sx={{
-                mt: 1.25,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 1,
-                px: 1.5,
-                py: 0.5,
-                border: '1px solid var(--ink)',
-                borderRadius: 999,
-                bgcolor: 'transparent',
-                cursor: 'pointer',
-                ...monoSx,
+                maxWidth: 400,
+                fontWeight: 600,
+                fontSize: { xs: '1rem', md: '1.05rem' },
+                lineHeight: 1.65,
+                letterSpacing: '-0.01em',
                 color: 'var(--ink)',
-                transition: 'background-color 200ms ease, color 200ms ease',
-                '&:hover, &:focus-visible': { bgcolor: 'var(--ink)', color: 'var(--paper)' },
+                wordBreak: 'keep-all',
               }}
             >
-              <Box component="span" aria-hidden sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'var(--signal)' }} />
-              { NOW.status }
-            </Box>
-          ) }
-        </Box>
+              { PROFILE.tagline }
+            </Typography>
+          </Box>
 
-        {/* 증거: 실제로 배포한 서비스 수 + 쓰는 기술 */}
-        <Box>
-          <Typography sx={ monoSx }>
-            { shippedCount > 0 ? `Shipped ${String(shippedCount).padStart(2, '0')} services · Built with` : 'Built with' }
+          {/* 큰 헤드라인: 가운데 축을 기준으로 엇갈린 세 줄 */}
+          <Typography
+            id="hero-title"
+            component="h1"
+            aria-label={ headlineLabel }
+            sx={{
+              m: 0,
+              fontFamily: 'var(--font-display)',
+              fontWeight: 800,
+              fontSize: HEADLINE_SIZE,
+              lineHeight: 0.92,
+              letterSpacing: '-0.045em',
+              whiteSpace: 'nowrap',
+              color: 'var(--ink)',
+              ...stretchUpSx({ lineHeight: 0.92, lines: 3 }),
+              // 모바일은 단어마다 한 줄씩(6줄)이라 늘어난 만큼 위 여백도 두 배로 둡니다.
+              pt: { xs: stretchUpSx({ lineHeight: 0.92, lines: 6 }).paddingTop, md: stretchUpSx({ lineHeight: 0.92, lines: 3 }).paddingTop },
+            }}
+          >
+            <HeadlineRow
+              leftAlign="left"
+              left={ <ScatterText text={ first[0] } delay={ letterDelay(0) } /> }
+              right={ <ScatterText text={ first[1] } delay={ letterDelay(0) } /> }
+            />
+            <HeadlineRow
+              leftAlign="right"
+              left={ <ScatterText text={ second } delay={ letterDelay(1) } /> }
+              right={ <ScatterRotatingWord words={ rotatingWords } startDelay={ letterDelay(1) } /> }
+            />
+            <HeadlineRow
+              leftAlign="right"
+              left={ <ScatterText text={ thirdLeft } delay={ letterDelay(2) } /> }
+              right={ (
+                <>
+                  <ScatterText text={ thirdRest.join(' ') } delay={ letterDelay(2) } />
+                  <Box component="span" sx={{ color: 'var(--signal)', ...enterSx(1400) }}>.</Box>
+                </>
+              ) }
+            />
           </Typography>
-          <Box component="ul" aria-label="사용 기술" sx={{ m: 0, mt: 1, p: 0, listStyle: 'none', display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-            { PROFILE.stack.map((tech) => (
-              <Box
-                component="li"
-                key={ tech }
-                sx={{ px: 1.25, py: 0.4, border: '1px solid var(--line)', borderRadius: 999, fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: 'var(--ink)' }}
-              >
-                { tech }
+
+          {/* 아랫줄: Featured work 카드 자리 · 이름과 상태 */}
+          {/* 모바일에서도 카드와 이름을 나란히 두어 첫 화면 안에 들어오게 합니다 */}
+          <Box sx={{ ...axisGridSx, gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: { xs: 2, md: 0 }, alignItems: 'end' }}>
+            <Box
+              ref={ slotRef }
+              sx={{
+                position: 'relative',
+                width: { xs: '100%', md: 'clamp(220px, 22vw, 460px)' },
+                aspectRatio: '16 / 10',
+              }}
+            >
+              {/* 움직임을 쓰지 않을 때만 카드가 이 자리 안에 그려집니다 */}
+              { !isAnimated && reel }
+            </Box>
+            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 2, ...enterSx(900) }}>
+              <Box>
+                <Typography sx={ monoSx }>{ PROFILE.role }</Typography>
+                <Typography sx={{ mt: 0.5, fontWeight: 800, fontSize: { xs: '1.4rem', md: '1.8rem' }, lineHeight: 1.1, letterSpacing: '-0.03em' }}>
+                  { PROFILE.nameKo }
+                  <Box component="span" lang="en" sx={{ display: { xs: 'block', sm: 'inline' }, ml: { sm: 1 }, fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400, color: 'var(--graphite)' }}>
+                    { PROFILE.nameEn }
+                  </Box>
+                </Typography>
+                { NOW.status && (
+                  <Box component="p" sx={{ m: 0, mt: 1, display: 'inline-flex', alignItems: 'center', gap: 1, ...monoSx, color: 'var(--ink)' }}>
+                    <Box component="span" aria-hidden sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'var(--signal)' }} />
+                    { NOW.status }
+                  </Box>
+                ) }
               </Box>
-            )) }
+              <Typography aria-hidden sx={{ ...monoSx, display: { xs: 'none', sm: 'block' } }}>(Scroll ↓)</Typography>
+            </Stack>
           </Box>
         </Box>
 
-        {/* 버튼: 홈의 대표 작업으로 · GitHub · (있으면) 이력서 */}
-        <Stack direction="row" spacing={ 1 } useFlexGap sx={{ flexWrap: 'wrap', justifyContent: { md: 'flex-end' } }}>
-          <Button onClick={ () => scrollToSection('works') } endIcon={ <ArrowDownwardRoundedIcon /> } sx={ primaryButtonSx }>
-            대표 작업 보기
-          </Button>
-          { GITHUB && (
-            <Button component="a" href={ GITHUB.href } target="_blank" rel="noopener noreferrer" endIcon={ <ArrowOutwardRoundedIcon /> } sx={ secondaryButtonSx }>
-              GitHub
-            </Button>
-          ) }
-          { PROFILE.resume && (
-            <Button component="a" href={ `${import.meta.env.BASE_URL}${PROFILE.resume}` } target="_blank" rel="noopener noreferrer" sx={ secondaryButtonSx }>
-              이력서
-            </Button>
-          ) }
-        </Stack>
-      </Box>
-
-      <Box sx={ enterSx(600) }>
-        <KeywordMarquee keywords={ PROFILE.keywords } />
-        <Typography sx={{ ...monoSx, mt: 1.5, textAlign: 'right' }}>(Scroll ↓)</Typography>
+        {/* 움직임을 쓸 때: 카드가 무대 위에 떠 있고, 스크롤에 따라 크기 · 위치가 바뀝니다 */}
+        { isAnimated && reel }
       </Box>
     </Box>
   );

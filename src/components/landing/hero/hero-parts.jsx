@@ -120,142 +120,137 @@ export function SeoulClock() {
   return <span>{ `SEOUL ${time} KST` }</span>;
 }
 
-/** 단어가 위로 빠지고(out) 아래에서 새 단어가 올라오는(in) 시간(ms) */
-const WORD_SWAP_DURATION = 500;
-/** 단어가 바뀌는 간격(ms) */
-const WORD_SWAP_INTERVAL = 2300;
+/** 글자 하나가 나타나는 시간(ms) */
+const LETTER_DURATION = 900;
+/** 글자들이 나타나기 시작하는 시점이 흩어지는 범위(ms) — 이 안에서 글자마다 무작위로 시작합니다 */
+const LETTER_SPREAD = 1000;
+/** 바뀌는 단어가 머무는 시간(ms) */
+const WORD_HOLD = 2600;
+/** 단어의 글자가 흩어져 사라지는 시간(ms) */
+const WORD_OUT = 650;
 
-const wordRiseIn = keyframes`
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+/** 투명 → 옅은 회색 → 잉크색으로 또렷해지는 글자 */
+const letterIn = keyframes`
+  0% { opacity: 0; }
+  45% { opacity: 0.16; }
+  100% { opacity: 1; }
 `;
 
+/** 글자가 흩어져 사라지는 효과 */
+const letterOut = keyframes`
+  from { opacity: 1; }
+  to { opacity: 0; }
+`;
+
+/** '동작 줄이기' 설정인지 */
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /**
- * RotatingWord 컴포넌트
- * 몇 초마다 단어가 위로 사라지고 아래에서 다음 단어가 올라옵니다. (부모가 overflow: hidden 이어야 깔끔합니다)
- * '동작 줄이기' 설정이면 첫 단어에 멈춰 있습니다.
+ * 글자마다 무작위 지연 시간을 만듭니다.
+ * @param {string} text
+ * @param {number} spread - 최대 지연(ms)
+ * @returns {number[]}
+ */
+const randomDelays = (text, spread) => Array.from(text, () => Math.random() * spread);
+
+/**
+ * ScatterText 컴포넌트
+ * 글자가 무작위 순서로 하나씩, 옅은 회색에서 진한 잉크색으로 또렷해지며 나타납니다. (참고: 301lab.com 인트로)
+ * 화면 읽기 프로그램용 글자는 부모의 aria-label 로 제공하고, 여기의 글자 조각은 aria-hidden 입니다.
  *
  * Props:
- * @param {string[]} words - 번갈아 보여줄 단어 [Required]
- * @param {number} startDelay - 처음 바뀌기 시작할 때까지 기다릴 시간(ms) [Optional, 기본값: 0]
+ * @param {string} text - 보여줄 글자 [Required]
+ * @param {number} delay - 나타나기 시작할 때까지 기다릴 시간(ms) [Optional, 기본값: 0]
  *
  * Example usage:
- * <RotatingWord words={ ['WEB', 'UI', 'UX'] } startDelay={ 1200 } />
+ * <ScatterText text="DESIGN" delay={ 300 } />
  */
-export function RotatingWord({ words, startDelay = 0 }) {
-  // 몇 번 바뀌었는지 — 단어 순서(index)는 다시 0 으로 돌아오므로 따로 셉니다.
-  const [swapCount, setSwapCount] = useState(0);
-  const [isLeaving, setIsLeaving] = useState(false);
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (words.length < 2 || prefersReducedMotion) return undefined;
-
-    let intervalId = 0;
-    let swapTimer = 0;
-    const swap = () => {
-      setIsLeaving(true);
-      swapTimer = window.setTimeout(() => {
-        setSwapCount((count) => count + 1);
-        setIsLeaving(false);
-      }, WORD_SWAP_DURATION);
-    };
-    const startTimer = window.setTimeout(() => {
-      intervalId = window.setInterval(swap, WORD_SWAP_INTERVAL);
-    }, startDelay);
-
-    return () => {
-      window.clearTimeout(startTimer);
-      window.clearTimeout(swapTimer);
-      window.clearInterval(intervalId);
-    };
-  }, [words, startDelay]);
-
-  const index = swapCount % words.length;
+export function ScatterText({ text, delay = 0 }) {
+  const [delays] = useState(() => randomDelays(text, LETTER_SPREAD));
 
   return (
-    <Box
-      // 단어가 바뀔 때마다 새로 그려서 올라오는 애니메이션을 다시 재생합니다. (첫 단어는 헤드라인과 함께 등장하므로 생략)
-      key={ swapCount }
-      component="span"
-      sx={{
-        display: 'inline-block',
-        animation: swapCount === 0 ? 'none' : `${wordRiseIn} ${WORD_SWAP_DURATION}ms cubic-bezier(0.22, 0.8, 0.24, 1) both`,
-        ...(isLeaving && {
-          animation: 'none',
-          transform: 'translateY(-100%)',
-          opacity: 0,
-          transition: `transform ${WORD_SWAP_DURATION}ms cubic-bezier(0.55, 0, 0.75, 0.2), opacity ${WORD_SWAP_DURATION}ms ease-in`,
-        }),
-      }}
-    >
-      { words[index] }
+    <Box component="span" aria-hidden sx={{ display: 'inline-block', whiteSpace: 'pre' }}>
+      { Array.from(text).map((letter, index) => (
+        <Box
+          // 같은 글자가 여러 번 나올 수 있어 순서를 함께 씁니다.
+          // eslint-disable-next-line react/no-array-index-key
+          key={ `${letter}-${index}` }
+          component="span"
+          sx={{
+            display: 'inline-block',
+            animation: `${letterIn} ${LETTER_DURATION}ms ease-out ${delay + (delays[index] ?? 0)}ms both`,
+            '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+          }}
+        >
+          { letter }
+        </Box>
+      )) }
     </Box>
   );
 }
 
-/** 키워드 띠가 왼쪽으로 끝없이 흐르는 효과 (같은 목록을 두 번 이어 붙여 절반만큼 이동) */
-const marquee = keyframes`
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-`;
-
 /**
- * KeywordMarquee 컴포넌트
- * 키워드가 화면 아래에서 천천히 흘러가는 띠입니다. '동작 줄이기' 설정이면 멈춰 있습니다.
+ * ScatterRotatingWord 컴포넌트
+ * 몇 초마다 단어의 글자가 무작위 순서로 흩어져 사라지고, 다음 단어의 글자가 다시 하나씩 나타납니다.
+ * (참고: 301lab.com 인트로의 GROWTH → VALUE → FUTURES)
+ * '동작 줄이기' 설정이면 첫 단어에 멈춰 있습니다.
  *
  * Props:
- * @param {string[]} keywords - 흘려보낼 키워드 [Required]
+ * @param {string[]} words - 번갈아 보여줄 단어 [Required]
+ * @param {number} startDelay - 첫 단어가 나타나기 시작할 시간(ms) [Optional, 기본값: 0]
  *
  * Example usage:
- * <KeywordMarquee keywords={ ['Web Design', 'UI'] } />
+ * <ScatterRotatingWord words={ ['WEB', 'UI', 'UX'] } startDelay={ 400 } />
  */
-export function KeywordMarquee({ keywords }) {
-  const items = [...keywords, ...keywords];
+export function ScatterRotatingWord({ words, startDelay = 0 }) {
+  // 몇 번 바뀌었는지 — 단어 순서는 다시 0 으로 돌아오므로 따로 셉니다.
+  const [swapCount, setSwapCount] = useState(0);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const word = words[swapCount % words.length];
+  const [outDelays, setOutDelays] = useState(() => randomDelays(word, WORD_OUT * 0.6));
 
-  return (
-    <Box
-      aria-hidden
-      sx={{
-        overflow: 'hidden',
-        py: 1.5,
-        borderTop: '1px solid var(--ink)',
-        borderBottom: '1px solid var(--ink)',
-        maskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)',
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          width: 'max-content',
-          animation: `${marquee} 32s linear infinite`,
-          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-        }}
-      >
-        { items.map((keyword, index) => (
+  useEffect(() => {
+    if (words.length < 2 || prefersReducedMotion()) return undefined;
+
+    let holdTimer = 0;
+    let swapTimer = 0;
+    // 처음엔 글자가 다 나타난 뒤부터 머무는 시간을 셉니다.
+    const firstHold = swapCount === 0 ? startDelay + LETTER_SPREAD + LETTER_DURATION + WORD_HOLD : WORD_HOLD + LETTER_SPREAD;
+    holdTimer = window.setTimeout(() => {
+      setOutDelays(randomDelays(word, WORD_OUT * 0.6));
+      setIsLeaving(true);
+      swapTimer = window.setTimeout(() => {
+        setIsLeaving(false);
+        setSwapCount((count) => count + 1);
+      }, WORD_OUT);
+    }, firstHold);
+
+    return () => {
+      window.clearTimeout(holdTimer);
+      window.clearTimeout(swapTimer);
+    };
+  }, [words, startDelay, swapCount, word]);
+
+  if (isLeaving) {
+    return (
+      <Box component="span" aria-hidden sx={{ display: 'inline-block', whiteSpace: 'pre' }}>
+        { Array.from(word).map((letter, index) => (
           <Box
-            // 같은 키워드가 두 번 나오므로 순서를 함께 사용합니다.
             // eslint-disable-next-line react/no-array-index-key
-            key={ `${keyword}-${index}` }
+            key={ `${letter}-${index}` }
             component="span"
             sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 3,
-              pr: 3,
-              fontFamily: 'var(--font-display)',
-              fontWeight: 700,
-              fontSize: { xs: '1rem', md: '1.25rem' },
-              textTransform: 'uppercase',
-              letterSpacing: '0.02em',
-              whiteSpace: 'nowrap',
+              display: 'inline-block',
+              animation: `${letterOut} ${WORD_OUT * 0.4}ms ease-in ${outDelays[index] ?? 0}ms both`,
             }}
           >
-            { keyword }
-            <Box component="span" sx={{ color: 'var(--signal)', fontSize: '0.8em' }}>✦</Box>
+            { letter }
           </Box>
         )) }
       </Box>
-    </Box>
-  );
+    );
+  }
+
+  // 단어가 바뀔 때마다 새로 그려서(key) 글자가 다시 무작위로 나타나게 합니다.
+  return <ScatterText key={ swapCount } text={ word } delay={ swapCount === 0 ? startDelay : 0 } />;
 }
