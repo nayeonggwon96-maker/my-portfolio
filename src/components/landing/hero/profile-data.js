@@ -43,8 +43,6 @@ export const VALUES = [
  * ✏️ About 첫 장면 (참고: andlabdesign.com)
  * - keywords: 어두운 화면에 무작위로 하나씩 켜지는 키워드 격자. 한 줄(배열)이 양쪽 정렬로 놓여요.
  * - highlight: 분홍으로 켜지는 키워드
- * - split: 가운데 점선을 기준으로 양쪽으로 갈라져 나오는 문장 (em 은 기울인 세리프)
- * - since: 숫자 영역의 '시작한 해'
  */
 export const ABOUT_INTRO = {
   keywords: [
@@ -62,12 +60,6 @@ export const ABOUT_INTRO = {
     ['Open to work'],
   ],
   highlight: ['Look', 'Work', 'Talk', 'Open to work'],
-  split: {
-    left: { lines: ['When design', 'meets'], em: 'code,' },
-    right: { lines: ['A working', 'screen'], em: 'is born.' },
-  },
-  since: '2026',
-  statsNote: '신입 웹디자이너로, 디자인한 화면을 직접 코드로 옮겨 배포까지 끝내요. 함께 만들 팀을 찾고 있어요.',
 };
 
 /**

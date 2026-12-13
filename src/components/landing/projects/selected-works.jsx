@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Skeleton, Typography } from '@mui/material';
-import { keyframes } from '@emotion/react';
 import { Link as RouterLink } from 'react-router-dom';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
@@ -19,12 +18,6 @@ const SIDE_ANGLE = 40;
 const SIDE_DEPTH = 280;
 /** 카드 크기 (세로형 4:5) */
 const CARD_WIDTH = { xs: '62vw', sm: '44vw', md: 'min(30vw, 400px)' };
-
-/** 'More view +' 글자가 왼쪽으로 끝없이 흐름 (같은 글자를 두 벌 이어 붙여 절반만큼 이동) */
-const marquee = keyframes`
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-`;
 
 /** 작은 모노 글자 */
 const monoSx = {
@@ -94,7 +87,7 @@ function ArrowButton({ direction, onClick }) {
  *   프로젝트 카드 + 마지막 'All works' 카드가 원형으로 이어집니다.
  * - 넘기는 방법: 좌우 화살표 · 마우스나 손가락으로 끌기 · 키보드 ←→ · 옆 카드 누르기
  * - 가운데 카드를 누르면 상세 페이지(또는 전체 프로젝트)로 이동합니다.
- * - 아래: 가운데 카드의 이름 · 분류 · 기간 · 기술, 그 아래 흐르는 'More view +' (전체 프로젝트 링크)
+ * - 아래: 가운데 카드의 이름 · 분류 · 기간 · 기술, 그 아래 '모든 프로젝트 보기' 버튼
  * '동작 줄이기' 설정이면 카드가 움직이는 애니메이션 없이 바로 바뀝니다.
  *
  * Props: 없음
@@ -354,41 +347,30 @@ function SelectedWorks() {
         ) }
       </Box>
 
-      {/* 흐르는 'More view +' — 전체 프로젝트 페이지로 */}
-      <Box
-        component={ RouterLink }
-        to="/projects"
-        aria-label="모든 프로젝트 보기"
-        sx={{
-          display: 'block',
-          mt: { xs: 3, md: 4 },
-          mx: { xs: -2, sm: -3, md: -5 },
-          overflow: 'hidden',
-          whiteSpace: 'nowrap',
-          color: 'var(--ink)',
-          textDecoration: 'none',
-          fontWeight: 600,
-          fontSize: { xs: '1.5rem', md: 'clamp(1.6rem, 3vw, 2.6rem)' },
-          letterSpacing: '-0.02em',
-          '&:hover > span, &:focus-visible > span': { animationPlayState: 'paused' },
-          '&:focus-visible': { outline: '3px solid var(--signal)', outlineOffset: -3 },
-        }}
-      >
+      {/* 전체 프로젝트 페이지로 */}
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 4, md: 5 } }}>
         <Box
-          component="span"
-          aria-hidden
+          component={ RouterLink }
+          to="/projects"
           sx={{
             display: 'inline-flex',
-            animation: `${marquee} 18s linear infinite`,
-            '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+            alignItems: 'center',
+            gap: 1,
+            px: 3,
+            py: 1.25,
+            border: '1px solid var(--ink)',
+            borderRadius: 999,
+            color: 'var(--ink)',
+            textDecoration: 'none',
+            fontWeight: 600,
+            fontSize: '0.95rem',
+            transition: 'background-color 200ms ease, color 200ms ease',
+            '&:hover, &:focus-visible': { bgcolor: 'var(--ink)', color: 'var(--paper)', textDecoration: 'none' },
+            '&:focus-visible': { outline: '3px solid var(--signal)', outlineOffset: 3 },
           }}
         >
-          { Array.from({ length: 12 }, (_, index) => (
-            <Box key={ index } component="span" sx={{ pr: '1.2em' }}>
-              More view
-              <Box component="span" sx={{ ml: '0.3em', fontWeight: 300, color: 'var(--signal)' }}>+</Box>
-            </Box>
-          )) }
+          모든 프로젝트 보기
+          <ArrowOutwardRoundedIcon sx={{ fontSize: 18 }} />
         </Box>
       </Box>
     </Box>

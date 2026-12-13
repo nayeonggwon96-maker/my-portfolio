@@ -5,9 +5,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import SectionHeader from '../../ui/section-header';
 import { LEVELS, SKILLS, findLevel, projectsForSkill } from './skill-data';
 import { useProjects } from '../../../hooks/use-projects';
-import { useHomeData } from '../../../hooks/use-portfolio';
 import { useMotionAllowed } from '../../../hooks/use-motion-allowed';
-import TopSkillList from '../../about/top-skill-list';
 import { secondaryButtonSx } from '../../projects/project-button-styles';
 
 /** 줄이 아래에서 하나씩 올라오는 간격(ms) */
@@ -153,7 +151,7 @@ function CursorCard({ row, cardRef }) {
  * - 마우스를 올린 줄만 또렷해지고 나머지는 흐려지며, 커서 옆 검정 카드에 숙련도 · 쓴 프로젝트가 나옵니다.
  * - 마우스가 없는 기기(모바일)에서는 카드 대신 줄 아래에 설명이 바로 보입니다.
  * - 프로젝트가 있는 줄을 누르면 Projects 가 그 기술로 필터됩니다. (DB tech_stack 에서 자동 집계)
- * - 아래: 숙련도 단계 설명 · About Me 숙련도 상위 4개 (PortfolioContext) + '전체 스킬 보기' 버튼
+ * - 아래: 숙련도 단계 설명 + '전체 스킬 보기' 버튼
  *
  * Props:
  * @param {string} index - 섹션 번호 [Optional, 기본값: '03']
@@ -163,7 +161,6 @@ function CursorCard({ row, cardRef }) {
  */
 function SkillSection({ index = '03' }) {
   const { projects } = useProjects();
-  const { skills: topSkills } = useHomeData();
   const isAnimated = useMotionAllowed();
   const listRef = useRef(null);
   const cardRef = useRef(null);
@@ -313,16 +310,9 @@ function SkillSection({ index = '03' }) {
         )) }
       </Box>
 
-      {/* About Me 숙련도 상위 4개 — About 탭에서 숙련도를 바꾸면 순서도 바로 바뀝니다. */}
-      <Box sx={{ mt: { xs: 6, md: 8 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 3fr) minmax(0, 9fr)' }, gap: { xs: 2, md: 4 }, alignItems: 'start' }}>
-        <Typography sx={{ ...monoSx, color: 'var(--graphite)' }}>Top 4 · About Me 숙련도 기준</Typography>
-        <Box>
-          <TopSkillList skills={ topSkills } maxColumns={ 4 } ariaLabel="숙련도 상위 4개 스킬" />
-          <Button component={ RouterLink } to="/about" endIcon={ <ArrowOutwardRoundedIcon /> } sx={{ ...secondaryButtonSx, mt: 2.5 }}>
-            전체 스킬 보기
-          </Button>
-        </Box>
-      </Box>
+      <Button component={ RouterLink } to="/about" endIcon={ <ArrowOutwardRoundedIcon /> } sx={{ ...secondaryButtonSx, mt: { xs: 4, md: 5 } }}>
+        전체 스킬 보기
+      </Button>
     </Box>
   );
 }

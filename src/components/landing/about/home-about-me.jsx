@@ -1,11 +1,7 @@
 import { memo } from 'react';
-import { Avatar, Box, Button, Typography } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
-import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
+import { Avatar, Box, Typography } from '@mui/material';
 import { useHomeData } from '../../../hooks/use-portfolio';
 import { getPublicAsset } from '../../about/about-me-data';
-import TopSkillList from '../../about/top-skill-list';
-import { secondaryButtonSx } from '../../projects/project-button-styles';
 
 /** 작은 모노 레이블 글자 스타일 */
 const monoSx = {
@@ -21,8 +17,8 @@ const monoSx = {
  * Home About 섹션의 'About Me 요약'입니다. 데이터는 useHomeData() 로 PortfolioContext 에서 받습니다.
  * - 왼쪽: 프로필 사진 + 기본 정보 카드
  * - 오른쪽: Now — 요즘 하고 있는 일 · 배우는 것 · 찾는 자리 + 'Open to work' 상태
- *   (개발 스토리 · 철학은 위쪽 ABOUT ME 카드에서 보여주므로 여기서는 다루지 않습니다)
- * - 하단: 숙련도 상위 4개 스킬 + '더 알아보기' 버튼 (→ About Me 탭)
+ *   (개발 스토리 · 철학은 위쪽 키워드 격자에서 보여주므로 여기서는 다루지 않습니다)
+ *   (스킬은 바로 아래 Skills 섹션에서 보여줍니다)
  * About 탭에서 내용을 고치면 이 컴포넌트만 다시 그려집니다.
  *
  * Props:
@@ -32,7 +28,7 @@ const monoSx = {
  * <HomeAboutMe now={ NOW } />
  */
 function HomeAboutMe({ now }) {
-  const { skills, basicInfo } = useHomeData();
+  const { basicInfo } = useHomeData();
 
   const infoRows = [
     { id: 'education', label: 'Education', value: basicInfo.education },
@@ -104,19 +100,6 @@ function HomeAboutMe({ now }) {
         </Box>
       </Box>
 
-      {/* 하단: 주요 스킬 4개 + 더 알아보기 */}
-      <Box sx={{ mt: { xs: 4, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'auto minmax(0, 1fr) auto' }, alignItems: 'center', gap: { xs: 2, md: 3 } }}>
-        <Typography sx={ monoSx }>Main skills</Typography>
-        <TopSkillList skills={ skills } />
-        <Button
-          component={ RouterLink }
-          to="/about"
-          endIcon={ <ArrowOutwardRoundedIcon /> }
-          sx={{ ...secondaryButtonSx, justifySelf: { xs: 'start', md: 'end' } }}
-        >
-          더 알아보기
-        </Button>
-      </Box>
     </Box>
   );
 }

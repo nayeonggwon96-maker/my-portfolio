@@ -1,9 +1,8 @@
 import { Box, Typography } from '@mui/material';
-import { ABOUT_INTRO, NOW, PROFILE, VALUES } from '../hero/profile-data';
+import { NOW, PROFILE, VALUES } from '../hero/profile-data';
 import { useHomeData } from '../../../hooks/use-portfolio';
 import { useProjects } from '../../../hooks/use-projects';
 import AboutIntro from './about-intro';
-import { SKILLS } from '../skills/skill-data';
 import HomeAboutMe from './home-about-me';
 import { STRETCH_RATIO, stretchUpSx } from '../../../utils/stretch-text';
 
@@ -27,7 +26,7 @@ function pad2(value) {
 
 /**
  * AboutSection 컴포넌트
- * ANDLAB 처럼 '키워드 격자 → 갈라지는 문장 → 굴러가는 숫자' 로 시작해 'About Me 요약 → 핵심 가치 3개 → 타임라인' 순서로 보여줍니다.
+ * ANDLAB 처럼 '키워드 격자' 로 시작해 'About Me 요약 → 핵심 가치 3개 → 타임라인' 순서로 보여줍니다.
  * 숫자와 타임라인은 Supabase 의 실제 프로젝트 데이터로 계산하고,
  * About Me 요약(HomeAboutMe)은 PortfolioContext 의 Home 데이터라서 About 탭에서 고치면 바로 바뀝니다.
  * 관심사 · 성장 목표는 profile-data.js 에 내용을 채웠을 때만 나타납니다.
@@ -50,25 +49,12 @@ function AboutSection() {
   // 시작 화면(AboutIntro)의 스토리 · 철학: About 탭에서 관리자가 고친 내용을 그대로 보여줍니다.
   const sectionText = (id) => homeSections.find((item) => item.id === id)?.content ?? '';
 
-  // 굴러가는 숫자 4개 — 프로젝트 수는 Supabase 실제 데이터로 셉니다.
-  const stats = [
-    { id: 'projects', label: 'Projects', value: pad2(projects.length), text: '기획부터 배포까지 직접 끝낸 서비스' },
-    { id: 'skills', label: 'Skills', value: pad2(SKILLS.length), text: SKILLS.map((skill) => skill.name).join(' · ') },
-    { id: 'since', label: 'Since', value: ABOUT_INTRO.since, text: '웹 디자인을 시작한 해' },
-    { id: 'values', label: 'Values', value: pad2(VALUES.length), text: VALUES.map((value) => value.title).join(' · ') },
-  ];
-
-  // 흐르는 띠: 주력 기술 + 프로젝트에 쓴 기술 (중복 없이)
-  const tools = [...new Set([...SKILLS.map((skill) => skill.name), ...projects.flatMap((project) => project.tech_stack ?? [])])];
-
   return (
     <Box component="section" id="about" aria-labelledby="about-title">
-      {/* 키워드 격자 → 갈라지는 문장 → 굴러가는 숫자 (참고: andlabdesign.com) */}
+      {/* 키워드 격자 + 나의 스토리 · 철학 (참고: andlabdesign.com) */}
       <AboutIntro
         story={ sectionText('dev-story') }
         philosophy={ sectionText('philosophy') }
-        stats={ stats }
-        tools={ tools }
         titleId="about-title"
       />
 
