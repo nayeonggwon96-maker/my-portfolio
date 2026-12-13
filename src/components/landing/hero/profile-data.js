@@ -22,7 +22,7 @@ export const PROFILE = {
   /** Hero 두 번째 줄 오른쪽에 번갈아 나타나는 단어 (하나만 두면 바뀌지 않습니다) */
   rotatingWords: ['WEB', 'UI', 'UX'],
   /** Hero 한 줄 소개 */
-  tagline: '보이는 것부터 작동하는 것까지, 디자인한 화면을 직접 코드로 완성하는 웹디자이너예요.',
+  tagline: '보이는 것부터 작동하는 것까지, 직접 디자인한 화면을 AI와 함께 실제 서비스로 완성하는 웹디자이너예요.',
   /** ✏️ 이력서 PDF 주소 (public 폴더에 resume.pdf 를 넣고 'resume.pdf' 로 적으면 Hero 에 '이력서' 버튼이 생깁니다) */
   resume: '',
 
@@ -54,7 +54,7 @@ export const ABOUT_INTRO = {
     ['Design system', 'Layout', 'Type'],
     ['Photo retouch', 'Curiosity'],
     ['User first', 'Detail'],
-    ['Figma', 'React', 'Supabase'],
+    ['Figma', 'AI coding', 'Prototype'],
     ['Sketch', 'Build', 'Ship'],
     ['Feedback', 'Iterate', 'Grow'],
     ['Look', 'Work', 'Talk'],
@@ -72,11 +72,11 @@ export const ABOUT_INTRO = {
 export const NOW = {
   status: 'Open to work',
   // 프로필 왼쪽의 큰 한 문장 (lines 는 줄마다, em 은 마지막 회색 기울임 글자)
-  headline: { lines: ['디자인한 화면을', '직접 코드로 옮기는'], em: '신입 웹 디자이너.' },
+  headline: { lines: ['디자인한 화면을', 'AI와 함께 실제로 만드는'], em: '신입 웹 디자이너.' },
   items: [
-    { id: 'doing', label: 'Currently', text: '이 포트폴리오를 직접 디자인하고, React 로 한 화면씩 만들고 있어요.' },
-    { id: 'learning', label: 'Learning', text: 'Supabase 로 로그인 · 데이터 저장까지 되는 실제 서비스를 만드는 법을 배우고 있어요.' },
-    { id: 'looking', label: 'Looking for', text: '디자인부터 화면 구현까지 함께할 웹디자이너 · UI 디자이너 신입 자리를 찾고 있어요.' },
+    { id: 'doing', label: 'Currently', text: '이 포트폴리오를 직접 디자인하고, AI와 함께 한 화면씩 실제로 만들고 있어요.' },
+    { id: 'learning', label: 'Learning', text: 'AI 도구로 로그인 · 데이터 저장까지 되는 서비스를 만드는 과정을 익히고 있어요.' },
+    { id: 'looking', label: 'Looking for', text: '개발을 이해하고 개발자와 가깝게 협업할 웹디자이너 · UI 디자이너 신입 자리를 찾고 있어요.' },
   ],
 };
 
@@ -94,5 +94,5 @@ export const STATEMENT = {
     { indent: 8, words: [{ text: 'SCREENS THAT' }] },
     { indent: 34, words: [{ text: 'Really', strong: true }, { text: 'WORK' }] },
   ],
-  outro: '그리고 지금도, 매일 한 화면씩 직접 만들고 있어요.',
+  outro: '그리고 지금도, 매일 한 화면씩 디자인하고 만들어 보고 있어요.',
 };

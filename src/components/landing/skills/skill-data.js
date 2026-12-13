@@ -2,9 +2,9 @@
  * 숙련도 기준 (기획서: 퍼센트 대신 '무엇을 해 봤는지'로 정합니다)
  */
 export const LEVELS = [
-  { level: 1, name: 'Learn', text: '강의나 튜토리얼을 따라 만들 수 있어요' },
-  { level: 2, name: 'Build', text: '문서를 찾아보며 혼자 기능을 만들 수 있어요' },
-  { level: 3, name: 'Ship', text: '실제 배포한 서비스에서 쓰고, 문제를 해결해 봤어요' },
+  { level: 1, name: 'Learn', text: '기본 개념을 알고 코드를 읽을 수 있어요' },
+  { level: 2, name: 'Build', text: 'AI와 함께 기능을 만들고 고칠 수 있어요' },
+  { level: 3, name: 'Ship', text: 'AI와 함께 만든 화면을 실제로 배포하고 다듬어 봤어요' },
   { level: 4, name: 'Guide', text: '구조를 설계하고 다른 사람에게 설명할 수 있어요' },
 ];
 

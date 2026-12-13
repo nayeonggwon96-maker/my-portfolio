@@ -190,7 +190,7 @@ function ContactSection() {
         }}
       >
         <span>© 2026 Nayeong Kwon</span>
-        <span>Designed &amp; built by hand</span>
+        <span>Designed by hand · Built with AI</span>
       </Typography>
     </Box>
   );

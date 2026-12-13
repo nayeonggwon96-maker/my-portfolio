@@ -195,7 +195,7 @@ function SkillSection({ index = '03' }) {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 3, flexWrap: 'wrap', mt: { xs: 3, md: 5 }, mb: { xs: 2, md: 3 } }}>
         <Typography sx={{ maxWidth: 460, fontSize: { xs: '1rem', md: '1.1rem' }, lineHeight: 1.7 }}>
           숙련도는 퍼센트 대신 <Box component="strong" sx={{ color: 'var(--signal)' }}>무엇을 해 봤는지</Box>로 적었어요.
-          프로젝트 수는 작업물의 기술 스택에서 자동으로 세요.
+          코드는 AI와 함께 작성하고, 프로젝트 수는 작업물의 기술 스택에서 자동으로 세요.
         </Typography>
         <Typography sx={{ ...monoSx, color: 'var(--graphite)', display: 'none', [HOVER_MEDIA]: { display: 'block' } }}>
           ( Hover the skills )
