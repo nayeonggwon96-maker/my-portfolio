@@ -47,7 +47,7 @@ function App() {
           alignItems: 'flex-start',
         }}
       >
-        {/* 기획서: 최대 너비 1280px, 좌우 여백은 화면 크기에 따라 */}
+        {/* 화면 너비에 맞춰 넓게 사용 (상한 --content-max), 좌우 여백은 화면 크기에 따라 */}
         <Container maxWidth={ false } sx={{ maxWidth: 'var(--content-max)', px: { xs: 2, sm: 3, md: 5 }, py: { xs: 2, md: 3 } }}>
           <Suspense fallback={ pageFallback }>
             <Routes>

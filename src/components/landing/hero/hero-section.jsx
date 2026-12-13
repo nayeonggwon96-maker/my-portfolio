@@ -155,8 +155,9 @@ function HeroSection() {
             m: 0,
             fontFamily: 'var(--font-display)',
             fontWeight: 800,
-            // Syne 는 글자 폭이 넓어서 화면 너비(vw) 기준으로 크기를 정하고, 줄이 넘어가지 않게 합니다.
-            fontSize: 'clamp(2.4rem, 10vw, 9.5rem)',
+            // 헤드라인이 화면 너비를 꽉 채우도록 크기를 정합니다.
+            // (화면 너비 - 좌우 여백) ÷ 8.4 : 가장 긴 줄 'THE WEB.' 이 한 줄에 딱 맞는 비율
+            fontSize: 'clamp(2.4rem, calc((100vw - 6rem) / 8.4), 18rem)',
             lineHeight: 0.95,
             whiteSpace: 'nowrap',
             letterSpacing: '-0.045em',

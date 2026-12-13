@@ -170,7 +170,7 @@ function RisingObjectsSection() {
       aria-label="Ideas into working screens"
       sx={{
         position: 'relative',
-        // 콘텐츠 폭(1280px) 밖까지 화면 끝에서 끝으로 펼칩니다.
+        // 콘텐츠 폭 밖까지 화면 끝에서 끝으로 펼칩니다.
         width: '100vw',
         left: 'calc(50% - 50vw)',
         height: `calc(100vh * ${1 + PIN_LENGTH_RATIO})`,
