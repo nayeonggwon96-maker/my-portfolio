@@ -97,7 +97,8 @@ function HomeAboutMe({ now, nameEn = '' }) {
             { now.headline.lines.map((line) => (
               <Box key={ line } component="span" sx={{ display: 'block' }}>{ line }</Box>
             )) }
-            <Box component="span" sx={{ display: 'block', fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--graphite)' }}>
+            {/* 기울임 영문 글꼴에는 한글이 없어서, 같은 글꼴을 얇은 회색으로 써서 굵은 두 줄과 대비를 줍니다 */}
+            <Box component="span" sx={{ display: 'block', fontWeight: 300, letterSpacing: '-0.04em', color: 'var(--graphite)' }}>
               { now.headline.em }
             </Box>
           </Typography>
