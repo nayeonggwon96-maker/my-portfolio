@@ -58,8 +58,8 @@ function AboutSection() {
         titleId="about-title"
       />
 
-      {/* 프로필 · 요즘 나의 상태(Now) · 주요 스킬 (PortfolioContext 와 연동) */}
-      <HomeAboutMe now={ NOW } />
+      {/* 프로필 한 문장 · 요즘 나의 상태(Now) (PortfolioContext 와 연동) */}
+      <HomeAboutMe now={ NOW } nameEn={ PROFILE.nameEn } />
 
       {/* 핵심 가치 3가지 */}
       <Box

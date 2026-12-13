@@ -63,11 +63,13 @@ export const ABOUT_INTRO = {
 };
 
 /**
- * ✏️ Home About 의 'Now' — 요즘 나의 상태 (프로필 카드 오른쪽)
+ * ✏️ Home About 의 프로필 — 큰 한 문장(headline) + 'Now' 요즘 나의 상태
  * status 를 빈 문자열('')로 두면 상태 표시가 사라집니다.
  */
 export const NOW = {
   status: 'Open to work',
+  // 프로필 왼쪽의 큰 한 문장 (lines 는 줄마다, em 은 마지막 회색 기울임 글자)
+  headline: { lines: ['디자인한 화면을', '직접 코드로 옮기는'], em: '신입 웹 디자이너.' },
   items: [
     { id: 'doing', label: 'Currently', text: '이 포트폴리오를 직접 디자인하고, React 로 한 화면씩 만들고 있어요.' },
     { id: 'learning', label: 'Learning', text: 'Supabase 로 로그인 · 데이터 저장까지 되는 실제 서비스를 만드는 법을 배우고 있어요.' },
