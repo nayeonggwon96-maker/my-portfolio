@@ -13,7 +13,7 @@ const monoSx = {
 /**
  * ValuesSentence 컴포넌트
  * 핵심 가치 Look · Work · Talk 를 하나의 문장으로 보여줍니다.
- * - 문장: '화면은 Look 보기 좋게, Work 실제로 작동하게, 그리고 Talk 함께 이야기하며 만들어요.'
+ * - 문장: '화면은 Look 보기 좋게, Work 실제로 작동하게, 그리고 Talk 함께 이야기하며 만들어요.' (화면 가운데 정렬)
  * - 가치 단어(또는 아래 설명 칸)에 마우스를 올리면 단어에 분홍 밑줄이, 해당 설명 칸 위 선이 분홍으로 바뀝니다.
  * - 문구는 profile-data.js 의 VALUES(phrase · text · proof) · VALUES_LEAD 에서 고칩니다.
  *
@@ -28,14 +28,18 @@ function ValuesSentence() {
 
   return (
     <Box component="section" aria-label="일하는 방식" sx={{ mb: { xs: 10, md: 14 } }}>
-      <Typography sx={{ ...monoSx, mb: { xs: 2.5, md: 3.5 } }}>How I work — 일하는 방식 세 가지</Typography>
+      <Typography sx={{ ...monoSx, mb: { xs: 2.5, md: 3.5 }, textAlign: 'center' }}>How I work — 일하는 방식 세 가지</Typography>
 
       <Typography
         component="p"
         aria-label={ sentence }
         sx={{
+          // 화면 정중앙에 놓고 양쪽 여백을 똑같이 둡니다. 줄 길이도 고르게 나눕니다(balance).
           m: 0,
+          mx: 'auto',
           maxWidth: 1200,
+          textAlign: 'center',
+          textWrap: 'balance',
           fontWeight: 700,
           fontSize: { xs: 'clamp(1.7rem, 7.4vw, 2.4rem)', md: 'clamp(2.4rem, 4.4vw, 5.2rem)' },
           lineHeight: 1.22,
