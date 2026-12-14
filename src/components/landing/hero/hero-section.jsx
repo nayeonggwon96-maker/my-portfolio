@@ -59,10 +59,10 @@ function HeadlineRow({ left, right, leftAlign }) {
  * HeroSection 컴포넌트
  * Home 첫 화면입니다. (참고: 301lab.com 인트로)
  * - 첫 방문: 0% → 100% 로딩 화면 뒤에 등장 (다시 방문하면 생략)
- * - 윗줄: (01) 섹션 번호 · 서울 시각 / 가운데 축 오른쪽에 한 줄 소개
+ * - 윗줄: (01) 섹션 번호 · 서울 시각 / 가운데 축 오른쪽에 지금 상태(Open to work)
  * - 헤드라인: 'I · DESIGN / THE · [WEB→UI→UX] / THAT · WORKS.' 를 가운데 축 기준으로 엇갈려 배치하고,
  *   글자가 무작위 순서로 하나씩 또렷해지며 나타납니다. 바뀌는 단어도 글자가 흩어졌다 다시 모입니다.
- * - 아랫줄: 왼쪽 스크롤 안내 · 가운데 축 오른쪽에 이름과 상태
+ * - 아랫줄: 가는 선 위에 왼쪽 이름 · 가운데 축 오른쪽에 한 줄 소개와 스크롤 안내 (이름과 소개를 한 묶음으로)
  * - 마우스: 지나간 자리가 물감처럼 번지며 색이 반전됩니다(HeroRevealCanvas).
  *
  * Props: 없음 (문구는 profile-data.js 의 PROFILE 에서 수정)
@@ -121,25 +121,18 @@ function HeroSection() {
           pb: { xs: 3, md: 4 },
         }}
       >
-        {/* 윗줄: 섹션 번호 · 시각 / 가운데 축 오른쪽에 한 줄 소개 */}
-        <Box sx={{ ...axisGridSx, gap: { xs: 2, md: 0 }, ...enterSx(300) }}>
+        {/* 윗줄: 섹션 번호 · 시각 / 가운데 축 오른쪽에 지금 상태 */}
+        <Box sx={{ ...axisGridSx, gap: { xs: 1.5, md: 0 }, ...enterSx(300) }}>
           <Stack spacing={ 0.5 } sx={ monoSx }>
             <span>(01) — Portfolio 2026</span>
             <SeoulClock />
           </Stack>
-          <Typography
-            sx={{
-              maxWidth: 400,
-              fontWeight: 600,
-              fontSize: { xs: '1rem', md: '1.05rem' },
-              lineHeight: 1.65,
-              letterSpacing: '-0.01em',
-              color: 'var(--ink)',
-              wordBreak: 'keep-all',
-            }}
-          >
-            { PROFILE.tagline }
-          </Typography>
+          { NOW.status && (
+            <Box component="p" sx={{ m: 0, display: 'inline-flex', alignItems: 'center', alignSelf: 'start', gap: 1, ...monoSx, color: 'var(--ink)' }}>
+              <Box component="span" aria-hidden sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'var(--signal)' }} />
+              { NOW.status }
+            </Box>
+          ) }
         </Box>
 
         {/* 큰 헤드라인: 가운데 축을 기준으로 엇갈린 세 줄 */}
@@ -183,23 +176,42 @@ function HeroSection() {
           />
         </Typography>
 
-        {/* 아랫줄: 스크롤 안내 · 가운데 축 오른쪽에 이름과 상태 */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 2, alignItems: 'end', ...enterSx(900) }}>
-          <Typography aria-hidden sx={ monoSx }>(Scroll ↓)</Typography>
+        {/* 아랫줄: 가는 선 위에 이름(왼쪽) ↔ 한 줄 소개 + 스크롤 안내(가운데 축 오른쪽)를 한 줄로 묶습니다. */}
+        <Box
+          sx={{
+            ...axisGridSx,
+            gap: { xs: 2.5, md: 0 },
+            alignItems: 'end',
+            pt: { xs: 2, md: 2.5 },
+            borderTop: '1px solid var(--ink)',
+            ...enterSx(900),
+          }}
+        >
           <Box>
             <Typography sx={ monoSx }>{ PROFILE.role }</Typography>
-            <Typography sx={{ mt: 0.5, fontWeight: 800, fontSize: { xs: '1.4rem', md: '1.8rem' }, lineHeight: 1.1, letterSpacing: '-0.03em' }}>
+            <Typography sx={{ mt: 0.75, fontWeight: 800, fontSize: { xs: '1.6rem', md: 'clamp(1.8rem, 2.4vw, 2.6rem)' }, lineHeight: 1.05, letterSpacing: '-0.03em' }}>
               { PROFILE.nameKo }
-              <Box component="span" lang="en" sx={{ display: { xs: 'block', sm: 'inline' }, ml: { sm: 1 }, fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400, color: 'var(--graphite)' }}>
+              <Box component="span" lang="en" sx={{ ml: 1.25, fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400, color: 'var(--graphite)' }}>
                 { PROFILE.nameEn }
               </Box>
             </Typography>
-            { NOW.status && (
-              <Box component="p" sx={{ m: 0, mt: 1, display: 'inline-flex', alignItems: 'center', gap: 1, ...monoSx, color: 'var(--ink)' }}>
-                <Box component="span" aria-hidden sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'var(--signal)' }} />
-                { NOW.status }
-              </Box>
-            ) }
+          </Box>
+
+          <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 3 }}>
+            <Typography
+              sx={{
+                maxWidth: 420,
+                fontWeight: 500,
+                fontSize: { xs: '0.95rem', md: '1rem' },
+                lineHeight: 1.65,
+                letterSpacing: '-0.01em',
+                color: 'var(--ink)',
+                wordBreak: 'keep-all',
+              }}
+            >
+              { PROFILE.tagline }
+            </Typography>
+            <Typography aria-hidden sx={{ ...monoSx, flexShrink: 0, display: { xs: 'none', sm: 'block' } }}>(Scroll ↓)</Typography>
           </Box>
         </Box>
       </Box>
