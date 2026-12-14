@@ -6,8 +6,8 @@ import { useMotionAllowed } from '../../../hooks/use-motion-allowed';
 import { formatDate } from '../../../utils/format-date';
 import GuestbookItem from './guestbook-item';
 
-/** 쪽지가 이 개수 이상이면 띠를 두 줄로 나눕니다. */
-const TWO_ROW_MIN = 4;
+/** 쪽지가 이 개수 이상이면 두 줄에 나눠 담고, 적으면 두 줄 모두에 전부 보여줍니다. */
+const SPLIT_ROW_MIN = 4;
 
 /** 한 줄이 화면을 채우도록, 쪽지가 적으면 이 개수가 될 때까지 반복해서 채웁니다. */
 const MIN_PER_ROW = 6;
@@ -43,13 +43,16 @@ function fillRow(items) {
  * @param {Array<object>} items - 이 줄에 들어갈 쪽지 [Required]
  * @param {boolean} isReverse - 오른쪽으로 흐를지 여부 [Optional, 기본값: false]
  * @param {number} darkOffset - 몇 번째 알약부터 검정으로 칠할지 (줄마다 리듬을 다르게) [Optional, 기본값: 1]
+ * @param {boolean} isDuplicate - 다른 줄과 같은 쪽지를 반복하는 줄이면 true (스크린리더 · 탭 이동에서 제외) [Optional, 기본값: false]
  * @param {(entry: object) => void} onOpen - 알약을 눌렀을 때 호출 [Required]
  */
-function MarqueeRow({ items, isReverse = false, darkOffset = 1, onOpen }) {
+function MarqueeRow({ items, isReverse = false, darkOffset = 1, isDuplicate = false, onOpen }) {
   const isAnimated = useMotionAllowed();
   const isDark = (index) => index % 3 === darkOffset;
 
   if (!isAnimated) {
+    // 흐르지 않는 화면에서는 같은 쪽지를 두 번 보여줄 필요가 없습니다.
+    if (isDuplicate) return null;
     return (
       <Box component="ul" sx={{ m: 0, p: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2 }}>
         { items.map((entry, index) => (
@@ -59,7 +62,7 @@ function MarqueeRow({ items, isReverse = false, darkOffset = 1, onOpen }) {
     );
   }
 
-  const row = fillRow(items);
+  const row = fillRow(items).map((cell) => (isDuplicate ? { ...cell, isClone: true } : cell));
   // 같은 내용을 두 벌 이어 붙여야 -50% 이동 후 처음으로 돌아가도 이음새가 보이지 않습니다.
   const track = [...row, ...row.map((cell) => ({ ...cell, isClone: true }))];
 
@@ -162,7 +165,8 @@ function NoteDialog({ entry, onClose }) {
 /**
  * GuestbookList 컴포넌트
  * 방명록을 '흐르는 띠'로 보여줍니다. (GuestbookPanel 안에서 사용)
- * 쪽지가 4장 이상이면 두 줄이 서로 반대 방향으로 흐르고, 알약을 누르면 쪽지 전체가 열립니다.
+ * 항상 두 줄이 서로 반대 방향으로 흐릅니다. 4장 이상이면 두 줄에 나눠 담고, 적으면 두 줄 모두에 전부 보여줍니다.
+ * 알약을 누르면 쪽지 전체가 열립니다.
  *
  * Props:
  * @param {Array<object>} entries - 방명록 목록 [Required]
@@ -195,13 +199,14 @@ function GuestbookList({ entries, isLoading, loadError }) {
         </Typography>
       );
     }
-    if (entries.length < TWO_ROW_MIN) {
-      return <MarqueeRow items={ entries } onOpen={ setOpenEntry } />;
-    }
+    const isSplit = entries.length >= SPLIT_ROW_MIN;
+    const topRow = isSplit ? entries.filter((_, index) => index % 2 === 0) : entries;
+    // 쪽지가 적을 때 아랫줄은 순서를 뒤집어서 윗줄과 같은 모양이 나란히 붙지 않게 합니다.
+    const bottomRow = isSplit ? entries.filter((_, index) => index % 2 === 1) : [...entries].reverse();
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, md: 2 } }}>
-        <MarqueeRow items={ entries.filter((_, index) => index % 2 === 0) } onOpen={ setOpenEntry } />
-        <MarqueeRow items={ entries.filter((_, index) => index % 2 === 1) } isReverse darkOffset={ 0 } onOpen={ setOpenEntry } />
+        <MarqueeRow items={ topRow } onOpen={ setOpenEntry } />
+        <MarqueeRow items={ bottomRow } isReverse darkOffset={ 0 } isDuplicate={ !isSplit } onOpen={ setOpenEntry } />
       </Box>
     );
   };
