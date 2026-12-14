@@ -1,120 +1,86 @@
 import { Box, Typography } from '@mui/material';
-import { formatDate } from '../../../utils/format-date';
-
-/** 작은 모노 레이블 글자 */
-const monoSx = {
-  fontFamily: 'var(--font-mono)',
-  fontSize: '0.68rem',
-  letterSpacing: '0.08em',
-  textTransform: 'uppercase',
-  color: 'var(--graphite)',
-};
+import PhotoOutlinedIcon from '@mui/icons-material/PhotoOutlined';
 
 /**
  * GuestbookItem 컴포넌트
- * 방명록 한 개를 '티켓' 모양 카드로 보여줍니다.
- * 위: 번호 · 날짜 / 가운데: 메시지(+ 첨부 사진) / 점선 절취선 / 아래: 이모지 스탬프 + 이름 · 소속
+ * 흐르는 띠(GuestbookList) 위의 쪽지 한 개를 알약 모양 버튼으로 보여줍니다.
+ * 메시지는 첫 줄만 말줄임으로 보이고, 누르면 쪽지 전체를 여는 onOpen 이 호출됩니다.
  *
  * Props:
- * @param {object} entry - 방명록 데이터 (id, display_name, message, emoji, created_at 등) [Required]
- * @param {number} number - 카드에 찍을 순번 (오래된 쪽지가 1번) [Required]
- * @param {(url: string) => void} onPhotoClick - 사진 클릭 시 호출 [Required]
+ * @param {object} entry - 방명록 데이터 (id, display_name, message, emoji, photo_url 등) [Required]
+ * @param {boolean} isDark - 검정 알약으로 칠할지 여부 (띠에 리듬을 주기 위함) [Optional, 기본값: false]
+ * @param {boolean} isClone - 끊김 없이 돌기 위해 복제한 칸이면 true (스크린리더 · 탭 이동에서 제외) [Optional, 기본값: false]
+ * @param {(entry: object) => void} onOpen - 눌렀을 때 호출 [Required]
  *
  * Example usage:
- * <GuestbookItem entry={ entry } number={ 12 } onPhotoClick={ setOpenPhoto } />
+ * <GuestbookItem entry={ entry } onOpen={ setOpenEntry } />
  */
-function GuestbookItem({ entry, number, onPhotoClick }) {
-  const meta = [entry.affiliation, entry.age_group].filter(Boolean).join(' · ');
+function GuestbookItem({ entry, isDark = false, isClone = false, onOpen }) {
+  const firstLine = entry.message.split('\n')[0];
 
   return (
     <Box
       component="li"
-      sx={{
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        minWidth: 0,
-        border: '1px solid var(--ink)',
-        bgcolor: 'var(--paper)',
-        transition: 'transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 250ms ease',
-        '&:hover': { transform: 'translate(-3px, -3px)', boxShadow: '6px 6px 0 var(--signal)' },
-        '@media (prefers-reduced-motion: reduce)': { '&:hover': { transform: 'none' } },
-      }}
+      aria-hidden={ isClone || undefined }
+      sx={{ flexShrink: 0, listStyle: 'none' }}
     >
-      {/* 번호 · 날짜 */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, px: 2.25, py: 1.25, borderBottom: '1px solid var(--line)' }}>
-        <Typography component="span" sx={{ ...monoSx, color: 'var(--ink)' }}>
-          { `No. ${String(number).padStart(3, '0')}` }
-        </Typography>
-        <Typography component="time" dateTime={ entry.created_at } sx={ monoSx }>
-          { formatDate(entry.created_at) }
-        </Typography>
-      </Box>
-
-      {/* 메시지 + 사진 */}
-      <Box sx={{ flex: 1, px: 2.25, pt: 2.25, pb: 2.5 }}>
-        <Typography
-          sx={{
-            fontSize: '1rem',
-            lineHeight: 1.65,
-            color: 'var(--ink)',
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-          }}
-        >
-          { entry.message }
-        </Typography>
-
-        { entry.photo_url && (
-          <Box
-            component="button"
-            type="button"
-            onClick={ () => onPhotoClick(entry.photo_url) }
-            aria-label="사진 크게 보기"
-            sx={{ display: 'block', mt: 2, p: 0, border: 0, bgcolor: 'transparent', cursor: 'zoom-in', width: '100%' }}
-          >
-            <Box
-              component="img"
-              src={ entry.photo_url }
-              alt={ `${entry.display_name}님이 첨부한 사진` }
-              loading="lazy"
-              sx={{ display: 'block', width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', filter: 'grayscale(0.15)' }}
-            />
-          </Box>
-        ) }
-      </Box>
-
-      {/* 절취선 */}
-      <Box aria-hidden sx={{ mx: 2.25, borderTop: '1px dashed var(--graphite)', opacity: 0.6 }} />
-
-      {/* 이모지 스탬프 + 작성자 */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2.25, py: 1.75 }}>
+      <Box
+        component="button"
+        type="button"
+        tabIndex={ isClone ? -1 : undefined }
+        onClick={ () => onOpen(entry) }
+        aria-label={ `${entry.display_name}님의 쪽지 전체 보기` }
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          maxWidth: { xs: 300, md: 440 },
+          py: 1.25,
+          pl: 1.25,
+          pr: 2.75,
+          border: '1px solid var(--ink)',
+          borderRadius: 999,
+          bgcolor: isDark ? 'var(--ink)' : 'var(--paper)',
+          color: isDark ? 'var(--paper)' : 'var(--ink)',
+          font: 'inherit',
+          textAlign: 'left',
+          whiteSpace: 'nowrap',
+          cursor: 'pointer',
+          transition: 'border-color 200ms ease, box-shadow 200ms ease',
+          '&:hover, &:focus-visible': { borderColor: 'var(--signal)', boxShadow: '0 0 0 1px var(--signal)' },
+          '&:focus-visible': { outline: '3px solid var(--signal)', outlineOffset: 3 },
+        }}
+      >
         <Box
           aria-hidden
           sx={{
             flexShrink: 0,
             width: 38,
             height: 38,
+            borderRadius: '50%',
             display: 'grid',
             placeItems: 'center',
             fontSize: '1.15rem',
-            border: '1px dashed var(--ink)',
-            borderRadius: '50%',
-            transform: `rotate(${(entry.id % 5) * 6 - 12}deg)`,
+            bgcolor: isDark ? 'rgba(244, 242, 238, 0.12)' : 'var(--paper-deep)',
           }}
         >
           { entry.emoji }
         </Box>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--ink)' }}>
-            { `From. ${entry.display_name}` }
-          </Typography>
-          { meta && (
-            <Typography sx={{ fontSize: '0.78rem', color: 'var(--graphite)', overflowWrap: 'anywhere' }}>
-              { meta }
-            </Typography>
-          ) }
-        </Box>
+
+        <Typography component="span" sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '0.98rem' }}>
+          { firstLine }
+        </Typography>
+
+        { entry.photo_url && (
+          <PhotoOutlinedIcon aria-label="사진 첨부" sx={{ flexShrink: 0, fontSize: 18, opacity: 0.6 }} />
+        ) }
+
+        <Typography
+          component="span"
+          sx={{ flexShrink: 0, fontFamily: 'var(--font-mono)', fontSize: '0.7rem', letterSpacing: '0.04em', color: isDark ? 'rgba(244, 242, 238, 0.55)' : 'var(--graphite)' }}
+        >
+          { `— ${entry.display_name}` }
+        </Typography>
       </Box>
     </Box>
   );
