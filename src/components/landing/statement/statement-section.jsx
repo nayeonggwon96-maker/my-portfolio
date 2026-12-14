@@ -209,45 +209,48 @@ function StatementSection() {
   const sentenceLabel = LINES.flatMap((line) => line.words.map((word) => word.text)).join(' ');
 
   const sentence = (
-    <Box
-      component="p"
-      aria-label={ `${sentenceLabel}.` }
-      sx={{
-        m: 0,
-        width: '100%',
-        px: { xs: 2, sm: 3, md: 5 },
-        fontSize: { xs: 'clamp(2.2rem, 10.5vw, 5rem)', md: 'clamp(4.5rem, 9.5vw, 13rem)' },
-        lineHeight: 1.02,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      { LINES.map((line, lineIndex) => (
-        <Box
-          // 문구 줄은 순서가 바뀌지 않습니다.
-          // eslint-disable-next-line react/no-array-index-key
-          key={ lineIndex }
-          component="span"
-          aria-hidden
-          sx={{ display: 'block', pl: { xs: `${line.indent * 0.5}%`, md: `${line.indent}%` } }}
-        >
-          { line.words.map((word, wordIndex) => {
-            const isLast = lineIndex === LINES.length - 1 && wordIndex === line.words.length - 1;
-            return (
-              <Fragment key={ word.text }>
-                { wordIndex > 0 && ' ' }
-                <Box
-                  component="span"
-                  ref={ word.strong ? undefined : (element) => { softRefs.current[word.softIndex] = element; } }
-                  sx={ word.strong ? strongWordSx : softWordSx }
-                >
-                  { word.text }
-                </Box>
-                { isLast && <Box component="span" sx={{ color: 'var(--signal)' }}>.</Box> }
-              </Fragment>
-            );
-          }) }
-        </Box>
-      )) }
+    // 세 줄 묶음의 너비만큼만 차지하고 가운데에 놓여서, 화면 크기와 상관없이 좌우 여백이 같습니다.
+    <Box sx={{ display: 'flex', justifyContent: 'center', px: { xs: 3, sm: 5, md: '8vw' } }}>
+      <Box
+        component="p"
+        aria-label={ `${sentenceLabel}.` }
+        sx={{
+          m: 0,
+          width: 'max-content',
+          maxWidth: '100%',
+          fontSize: { xs: 'clamp(2rem, 9.5vw, 4.4rem)', md: 'clamp(3.8rem, 7.6vw, 10.5rem)' },
+          lineHeight: 1.02,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        { LINES.map((line, lineIndex) => (
+          <Box
+            // 문구 줄은 순서가 바뀌지 않습니다.
+            // eslint-disable-next-line react/no-array-index-key
+            key={ lineIndex }
+            component="span"
+            aria-hidden
+            sx={{ display: 'block', pl: { xs: `${line.indent * 0.5}em`, md: `${line.indent}em` } }}
+          >
+            { line.words.map((word, wordIndex) => {
+              const isLast = lineIndex === LINES.length - 1 && wordIndex === line.words.length - 1;
+              return (
+                <Fragment key={ word.text }>
+                  { wordIndex > 0 && ' ' }
+                  <Box
+                    component="span"
+                    ref={ word.strong ? undefined : (element) => { softRefs.current[word.softIndex] = element; } }
+                    sx={ word.strong ? strongWordSx : softWordSx }
+                  >
+                    { word.text }
+                  </Box>
+                  { isLast && <Box component="span" sx={{ color: 'var(--signal)' }}>.</Box> }
+                </Fragment>
+              );
+            }) }
+          </Box>
+        )) }
+      </Box>
     </Box>
   );
 
