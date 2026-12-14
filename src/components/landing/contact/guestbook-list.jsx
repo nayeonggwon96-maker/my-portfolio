@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Alert, Box, CircularProgress, Dialog, Stack, Typography } from '@mui/material';
+import { Alert, Box, CircularProgress, Dialog, Typography } from '@mui/material';
 import GuestbookItem from './guestbook-item';
+
+/** 처음에 보여줄 쪽지 개수 ('더 보기' 를 누를 때마다 이만큼 늘어남) */
+const VISIBLE_STEP = 6;
 
 /**
  * GuestbookList 컴포넌트
- * 방명록을 최신순 리스트로 보여줍니다. (GuestbookPanel 안에서 사용)
- * 많아지면 목록 영역 안에서 스크롤됩니다.
+ * 방명록을 최신순 티켓 카드 그리드로 보여줍니다. (GuestbookPanel 안에서 사용)
+ * 처음엔 6장만 보이고, '더 보기' 를 누르면 6장씩 더 펼쳐집니다.
  * 쪽지의 사진을 누르면 크게 볼 수 있습니다.
  *
  * Props:
@@ -18,6 +21,7 @@ import GuestbookItem from './guestbook-item';
  */
 function GuestbookList({ entries, isLoading, loadError }) {
   const [openPhoto, setOpenPhoto] = useState('');
+  const [visibleCount, setVisibleCount] = useState(VISIBLE_STEP);
 
   const renderContent = () => {
     if (isLoading) {
@@ -39,22 +43,52 @@ function GuestbookList({ entries, isLoading, loadError }) {
         </Typography>
       );
     }
+    const hiddenCount = entries.length - visibleCount;
     return (
-      <Stack
-        component="ul"
-        spacing={ 1.5 }
-        sx={{
-          listStyle: 'none',
-          m: 0,
-          p: 0,
-          maxHeight: { xs: 480, md: 620 },
-          overflowY: 'auto',
-        }}
-      >
-        { entries.map((entry) => (
-          <GuestbookItem key={ entry.id } entry={ entry } onPhotoClick={ setOpenPhoto } />
-        )) }
-      </Stack>
+      <>
+        <Box
+          component="ul"
+          sx={{
+            listStyle: 'none',
+            m: 0,
+            p: 0,
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' },
+            gap: { xs: 2, md: 3 },
+          }}
+        >
+          { entries.slice(0, visibleCount).map((entry, index) => (
+            <GuestbookItem key={ entry.id } entry={ entry } number={ entries.length - index } onPhotoClick={ setOpenPhoto } />
+          )) }
+        </Box>
+
+        { hiddenCount > 0 && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 4, md: 5 } }}>
+            <Box
+              component="button"
+              type="button"
+              onClick={ () => setVisibleCount((count) => count + VISIBLE_STEP) }
+              sx={{
+                px: 3,
+                py: 1.2,
+                border: '1px solid var(--ink)',
+                borderRadius: 999,
+                bgcolor: 'transparent',
+                color: 'var(--ink)',
+                font: 'inherit',
+                fontWeight: 600,
+                fontSize: '0.92rem',
+                cursor: 'pointer',
+                transition: 'background-color 200ms ease, color 200ms ease',
+                '&:hover, &:focus-visible': { bgcolor: 'var(--ink)', color: 'var(--paper)' },
+                '&:focus-visible': { outline: '3px solid var(--signal)', outlineOffset: 3 },
+              }}
+            >
+              { `쪽지 더 보기 (${hiddenCount}) ↓` }
+            </Box>
+          </Box>
+        ) }
+      </>
     );
   };
 
