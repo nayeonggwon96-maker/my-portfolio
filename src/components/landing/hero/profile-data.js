@@ -84,15 +84,15 @@ export const NOW = {
  * ✏️ Hero 바로 다음 장면의 문구 (참고: adcapsule.kr 인트로 다음 섹션)
  * - intro: 처음 가운데에 나타났다가 위로 사라지는 짧은 문장
  * - lines: 세 줄로 엇갈린 큰 문장. strong 은 검정 세리프(끝까지 남는 글자), 나머지는 회색 굵은 글자
- *   indent: 줄의 시작 위치(화면 너비 %)
+ *   indent: 줄의 시작 위치(화면 너비 %) — 세 줄 묶음이 화면 가운데에 오도록 맞춘 값입니다.
  * - outro: 페인트 롤러가 화면을 칠하고 난 뒤 나타나는 문장
  */
 export const STATEMENT = {
   intro: '화면 하나를 만들 때도, 그 화면을 쓰는 사람의 하루를 먼저 생각해요.',
   lines: [
-    { indent: 0, words: [{ text: 'Ideas', strong: true }, { text: 'INTO' }] },
-    { indent: 8, words: [{ text: 'SCREENS THAT' }] },
-    { indent: 34, words: [{ text: 'Really', strong: true }, { text: 'WORK' }] },
+    { indent: 9, words: [{ text: 'Ideas', strong: true }, { text: 'INTO' }] },
+    { indent: 17, words: [{ text: 'SCREENS THAT' }] },
+    { indent: 43, words: [{ text: 'Really', strong: true }, { text: 'WORK' }] },
   ],
   outro: '그리고 지금도, 매일 한 화면씩 디자인하고 만들어 보고 있어요.',
 };
