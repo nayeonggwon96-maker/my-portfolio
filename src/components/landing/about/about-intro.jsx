@@ -231,6 +231,7 @@ function KeywordGrid({ story, philosophy, titleId }) {
                   fontSize: { xs: '0.95rem', md: '1.05rem' },
                   lineHeight: 1.75,
                   wordBreak: 'keep-all',
+                  whiteSpace: 'pre-line',
                   color: 'rgba(244,242,238,0.65)',
                 }}
               >

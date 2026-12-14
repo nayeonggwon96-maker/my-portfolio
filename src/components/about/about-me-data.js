@@ -25,7 +25,7 @@ export const aboutMeData = {
     {
       id: 'philosophy',
       title: '개발 철학',
-      content: '사용자의 입장에서 생각하고, 작은 요소 하나까지 세심하게 고민하여 완성도 높은 디자인을 추구합니다.',
+      content: '사용자의 입장에서 생각하고, 작은 요소 하나까지 세심하게 고민하여\n완성도 높은 디자인을 추구합니다.',
       showInHome: true,
     },
     {
