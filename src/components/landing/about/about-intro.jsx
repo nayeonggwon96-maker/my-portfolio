@@ -208,12 +208,14 @@ function KeywordGrid({ story, philosophy, titleId }) {
             component="p"
             sx={{
               mt: { xs: 2.5, md: 3 },
-              maxWidth: 880,
+              maxWidth: { xs: 880, md: 1040 },
               fontWeight: 600,
               fontSize: { xs: 'clamp(1.25rem, 5.6vw, 1.6rem)', md: 'clamp(1.7rem, 2.5vw, 2.6rem)' },
               lineHeight: 1.45,
               letterSpacing: '-0.025em',
               wordBreak: 'keep-all',
+              // 문구 속 줄바꿈(엔터)을 그대로 보여줍니다.
+              whiteSpace: 'pre-line',
               color: 'var(--paper)',
             }}
           >
